@@ -292,44 +292,121 @@
 
   /* ========================================================
      7. Projects: filter and sort
-     (Assignment 2 version — replaced in the next commit)
+     Rules, in order:
+       1. keep only cards that match the chosen category
+       2. AND match the chosen level
+       3. sort what is left (newest, oldest, A-Z, Z-A)
+       4. show/hide cards and re-order them in the page
+       5. update the level message, the counter and the empty state
   ======================================================== */
 
-  const filterButtons = $$(".filter-btn");
-  const projectCards = $$(".project-card");
+  const projectsContainer = $("#projectsContainer");
+  const projectCards = $$(".project-card", projectsContainer);
+  const projectChips = $$("#projects [data-group]");
+  const projectSort = $("#projectSort");
+  const levelMessage = $("#levelMessage");
+  const projectCount = $("#projectCount");
   const noProjectsMessage = $("#noProjectsMessage");
 
-  filterButtons.forEach(function (button) {
+  // Ties are broken by title so the order is always predictable
+  const byTitle = (a, b) => a.dataset.title.localeCompare(b.dataset.title);
 
-    button.addEventListener("click", function () {
+  const SORTERS = {
+    newest: (a, b) => b.dataset.date.localeCompare(a.dataset.date) || byTitle(a, b),
+    oldest: (a, b) => a.dataset.date.localeCompare(b.dataset.date) || byTitle(a, b),
+    az: byTitle,
+    za: (a, b) => byTitle(b, a)
+  };
 
-      const selectedCategory = button.dataset.filter;
-      let visibleProjects = 0;
+  function levelMessageText() {
+    const greetingName = state.visitorName ? "Hi " + state.visitorName + "! " : "";
 
-      filterButtons.forEach(function (btn) {
-        btn.classList.remove("active");
-        btn.setAttribute("aria-pressed", "false");
-      });
+    if (state.level === "beginner") {
+      return greetingName +
+        "Beginner view: visual, easy-to-follow projects that need no technical background.";
+    }
 
-      button.classList.add("active");
-      button.setAttribute("aria-pressed", "true");
+    if (state.level === "advanced") {
+      return greetingName +
+        "Advanced view: technical projects that involve databases, SQL and scheduling logic.";
+    }
 
-      projectCards.forEach(function (card) {
-        const matches =
-          selectedCategory === "all" ||
-          card.dataset.category === selectedCategory;
+    return greetingName +
+      "Showing projects of every level. Choose Beginner or Advanced to match your experience.";
+  }
 
-        card.hidden = !matches;
+  function renderProjects() {
 
-        if (matches) {
-          visibleProjects++;
-        }
-      });
+    // Steps 1 and 2: both conditions must be true
+    const matching = projectCards.filter(function (card) {
+      const categoryMatches =
+        state.category === "all" || card.dataset.category === state.category;
+      const levelMatches =
+        state.level === "all" || card.dataset.level === state.level;
 
-      noProjectsMessage.hidden = visibleProjects !== 0;
+      return categoryMatches && levelMatches;
     });
 
+    // Step 3: sort the matching cards
+    matching.sort(SORTERS[state.sort]);
+
+    // Step 4: show/hide, then place the visible cards in sorted order.
+    // A card is only moved when it is not already in the right place.
+    projectCards.forEach(function (card) {
+      card.hidden = !matching.includes(card);
+    });
+
+    matching.forEach(function (card, index) {
+      const current = projectsContainer.children[index];
+
+      if (current !== card) {
+        projectsContainer.insertBefore(card, current);
+      }
+    });
+
+    // Step 5: messages, counter, empty state and control states
+    levelMessage.textContent = levelMessageText();
+    projectCount.textContent =
+      "Showing " + matching.length + " of " + projectCards.length + " projects";
+    noProjectsMessage.hidden = matching.length > 0;
+
+    projectChips.forEach(function (chip) {
+      const isActive = state[chip.dataset.group] === chip.dataset.value;
+      chip.classList.toggle("active", isActive);
+      chip.setAttribute("aria-pressed", String(isActive));
+    });
+
+    projectSort.value = state.sort;
+  }
+
+  projectChips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      const group = chip.dataset.group;
+
+      if (ALLOWED_VALUES[group].includes(chip.dataset.value)) {
+        setState({ [group]: chip.dataset.value });
+        renderProjects();
+      }
+    });
   });
+
+  projectSort.addEventListener("change", function () {
+    if (ALLOWED_VALUES.sort.includes(projectSort.value)) {
+      setState({ sort: projectSort.value });
+      renderProjects();
+    }
+  });
+
+  function resetProjectFilters() {
+    setState({ category: "all", level: "all", sort: "newest" });
+    renderProjects();
+  }
+
+  $("#resetFilters").addEventListener("click", resetProjectFilters);
+  $("#noProjectsReset").addEventListener("click", resetProjectFilters);
+
+  // The level message greets the visitor by name
+  document.addEventListener("visitorchange", renderProjects);
 
 
   /* ========================================================
@@ -377,6 +454,7 @@
   ======================================================== */
 
   applyTheme();
+  renderProjects();
   renderVisitor();
   countVisit();
   startTimer();
