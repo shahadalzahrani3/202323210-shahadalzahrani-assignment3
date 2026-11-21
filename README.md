@@ -84,7 +84,9 @@ Everything the site remembers is stored in one object in `localStorage`
 - Theme colours use CSS custom properties, replacing about 55 lines of repeated dark-mode rules.
 - Project cards are only moved in the page when their position changes.
 - The timer pauses its screen updates when the tab is hidden.
-- No frameworks or libraries: the whole site is about 113 KB uncompressed.
+- **No layout jumps:** the greeting, the name form and the GitHub loading placeholders reserve their space
+  before the data arrives (layout shift of 0.04 or less in tests; Google rates under 0.1 as good).
+- No frameworks or libraries: the whole site is about 115 KB uncompressed.
 
 ### Lighthouse results (mobile, run locally)
 
@@ -94,11 +96,12 @@ Everything the site remembers is stored in one object in `localStorage`
 | Accessibility | 100 | 100 |
 | Best Practices | 96 | 100 |
 | SEO | 91 | 100 |
-| Page weight | 1,639 KiB | 113 KiB |
+| Page weight | 1,639 KiB | 115 KiB |
 | First / Largest Contentful Paint | 1.0 s / 1.0 s | 0.9 s / 0.9 s |
-| Cumulative Layout Shift | 0 | 0 |
+| Cumulative Layout Shift | 0 | 0 – 0.004 |
 
-Measured with Lighthouse 13.6.0 on a local server (no compression, no network delay).
+Measured with Lighthouse 13.6.0 on a local server (no compression, no network delay);
+Assignment 3 was run three times with the same scores.
 Because a local network hides download time, the smaller page weight matters most on
 real phones. Please also run PageSpeed Insights on the published site.
 
@@ -165,10 +168,10 @@ cards in `index.html`.
 
 ## Testing
 
-Automated browser tests (65 tests) check state saving, filtering and sorting,
+Automated browser tests (79 tests) check state saving, filtering and sorting,
 the GitHub API integration (success, every error type, timeout, saved copy, malicious data),
 the contact form (every rule, cooldown, spam trap, draft, real and demo sending),
-layouts from 320 px to 1440 px, and keyboard access.
+layouts from 320 px to 1440 px, keyboard access, and layout stability (no page jumps).
 The GitHub API is replaced by mock data in these tests so they are repeatable.
 
 ```bash

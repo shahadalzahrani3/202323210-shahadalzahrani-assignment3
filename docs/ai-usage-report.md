@@ -32,7 +32,7 @@ Git history shows each rubric area.
 | **Complex logic** | Rebuilt project filtering so category and level filters combine and the result is sorted; added level-based messages, an empty state, a multi-step contact form (rules per field, spam trap, cooldown, draft saving), a time-on-site timer and a visit counter |
 | **State management** | Replaced separate saved values with one validated state object in `localStorage`; added a saved visitor name; made the theme follow the system until the visitor chooses |
 | **Performance** | Converted the images to WebP (1,622 KB to 49 KB), added image sizes and `defer`, rewrote the CSS to use custom properties for the themes, removed repeated code, and measured the result with Lighthouse |
-| **Testing and checks** | Wrote 65 automated browser tests (headless Chrome), ran Lighthouse before and after, ran ESLint and an HTML validator, and fixed what they found |
+| **Testing and checks** | Wrote 79 automated browser tests (headless Chrome), ran Lighthouse before and after, ran ESLint and an HTML validator, measured and fixed a layout-shift problem that Lighthouse revealed, and fixed what the other checks found |
 | **Documentation** | Drafted the README, the technical documentation and this report |
 
 ## 4. Example Prompts
@@ -81,6 +81,9 @@ problems found during development and how they were solved. Examples:
 - A failure in the display code could have been shown as a network error; only the
   request is now inside `try/catch`.
 - ESLint and an HTML validator found unused variables and an unencoded `&`, which were fixed.
+- A repeated Lighthouse run revealed a layout shift (the page jumped when JavaScript filled in the
+  header). It was reproduced with a test that delays the script, fixed by reserving space for the
+  dynamic content, and is now covered by a regression test.
 
 The tests were also checked by temporarily breaking the code on purpose and confirming that
 the right tests failed.
@@ -114,7 +117,7 @@ responsible for understanding and being able to explain all of the submitted wor
 | Claude (Anthropic) | November 21, 2026 | Complex logic: project filtering, level selector, sorting | `index.html`, `css/styles.css`, `js/script.js` | Combined filters, sorting, level messages, empty state |
 | Claude (Anthropic) | November 21, 2026 | API integration: GitHub repositories | `index.html`, `css/styles.css`, `js/script.js` | Request, loading state, error messages, saved copy, search/filter/sort |
 | Claude (Anthropic) | November 21, 2026 | Complex logic: contact form | `index.html`, `css/styles.css`, `js/script.js` | Field rules, spam trap, cooldown, draft saving, demo mode |
-| Claude (Anthropic) | November 21, 2026 | Testing and quality checks | `tests/`, `js/script.js`, `index.html` | 65 browser tests, Lighthouse, ESLint and HTML validation, fixes |
+| Claude (Anthropic) | November 21, 2026 | Testing and quality checks | `tests/`, `js/script.js`, `index.html` | 79 browser tests, Lighthouse, ESLint and HTML validation, layout-shift fix |
 | Claude (Anthropic) | November 21, 2026 | Documentation | `README.md`, `docs/` | README, technical documentation, this report |
 
 ## 10. AI Declaration

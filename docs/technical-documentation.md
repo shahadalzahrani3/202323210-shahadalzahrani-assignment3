@@ -98,7 +98,9 @@ plain-language message:
 | Invalid JSON or not a list | `bad-data` | GitHub sent data I could not read. Please try again later. |
 
 Other behaviour:
-- The loading state shows three placeholder cards (`.skeleton`) and sets `aria-busy`.
+- The loading state shows placeholder cards (`.skeleton`) and sets `aria-busy`. Their number matches the
+  last saved list (or 6 on a first visit) and their height matches a card, so the content below does not jump
+  when the real cards arrive. The search and filter controls stay in place but are disabled until data is loaded.
 - The **Try again** button forces a new request; clicks are ignored while a request is running.
 - Only the network request is inside `try/catch`, so a programming mistake in the display
   code cannot be mistaken for an API failure.
@@ -230,8 +232,10 @@ All remembered values live in one object and are saved with `setState()`:
 - **Safe storage.** All reads and writes go through `store`, which catches errors from blocked
   or full storage (private browsing, disabled cookies). The site then works without
   remembering anything.
-- **No flash of the wrong theme.** A tiny inline script in `<head>` applies the saved or
-  system theme before the first paint.
+- **No flash of the wrong theme or layout.** A tiny inline script in `<head>` applies the saved or
+  system theme, and adds a `has-name` class when a visitor name is saved, before the first paint.
+  CSS uses that class to show the name form or the "Not you?" link, so the header does not change size
+  when the main script runs.
 - **System theme.** Until the visitor chooses a theme, the site follows the system setting,
   including when it changes while the page is open.
 
@@ -250,11 +254,13 @@ All remembered values live in one object and are saved with `setState()`:
 | Shared classes (`.filter-btn`, `.badge`, `.empty-box`, `.control-group`) and one handler for every filter button | Less repeated CSS and JavaScript |
 | Cards moved in the DOM only when their position changes; debounced search; timer pauses on hidden tabs | Less unnecessary work |
 | Inline SVG favicon, system fonts, no libraries | No extra requests |
+| Layout reserved before JavaScript runs: default greeting text, a `has-name` class set in `<head>`, disabled (not hidden) GitHub controls, placeholders sized like the real cards | Layout shift 0.28 → 0.01 when the script loads late; 0 – 0.04 when GitHub data arrives |
 | Static scan after the work | No unused CSS classes, IDs or variables; ESLint reports no unused JavaScript variables; HTML passes html-validate |
 
 ### Lighthouse results
 
-Lighthouse 13.6.0, Chrome 153, mobile preset with simulated throttling, local server:
+Lighthouse 13.6.0, Chrome 153, mobile preset with simulated throttling, local server (Assignment 3 was run
+three times with identical category scores; the ranges in the table are the run-to-run variation):
 
 | Metric | Assignment 2 | Assignment 3 |
 |---|---|---|
@@ -262,11 +268,11 @@ Lighthouse 13.6.0, Chrome 153, mobile preset with simulated throttling, local se
 | Accessibility | 100 | 100 |
 | Best Practices | 96 | 100 |
 | SEO | 91 | 100 |
-| Total page weight | 1,639 KiB | 113 KiB |
+| Total page weight | 1,639 KiB | 115 KiB |
 | First Contentful Paint | 1.0 s | 0.9 s |
 | Largest Contentful Paint | 1.0 s | 0.9 s |
-| Total Blocking Time | 0 ms | 10 ms |
-| Cumulative Layout Shift | 0 | 0 |
+| Total Blocking Time | 0 ms | 0 – 20 ms |
+| Cumulative Layout Shift | 0 | 0 – 0.004 |
 
 How to read these results:
 - Assignment 2 already scored 100 for Performance on a local server, because a local
@@ -310,7 +316,7 @@ To repeat the test: serve the folder (for example with Live Server) and run
 
 ## 10. Testing
 
-### Automated browser tests (65 tests, in `tests/`)
+### Automated browser tests (79 tests, in `tests/`)
 
 The tests open the site in headless Chrome and interact with it like a visitor.
 GitHub API calls are intercepted and answered with mock data so every outcome can be tested.
@@ -319,9 +325,10 @@ GitHub API calls are intercepted and answered with mock data so every outcome ca
 |---|---|---|
 | `state.test.js` | 9 | Greeting, theme saving and system theme, visitor name (including Arabic names and HTML injection), timer, visit counter, corrupted saved data |
 | `projects.test.js` | 10 | All four sort orders, category and level filters, combined filters, empty state and reset, saving and restoring choices, level message with name, tampered saved values |
-| `api.test.js` | 19 | Lazy loading, card contents, sorting, search + language filter, saved copy, 404 / 403 / 429 / 500 / network failure / invalid JSON / wrong data type, timeout, retry button and double clicks, stale saved copy fallback, empty account, HTML injection and bad links, corrupted cache |
+| `api.test.js` | 20 | Lazy loading, card contents, sorting, search + language filter, saved copy, 404 / 403 / 429 / 500 / network failure / invalid JSON / wrong data type, timeout, retry button and double clicks, stale saved copy fallback, empty account, HTML injection and bad links, corrupted cache, loading placeholders sized from the last saved list |
 | `contact.test.js` | 16 | Empty form, name / email / message rules (including 14 invalid and 4 valid email examples), live feedback, counter, demo success, cooldown, spam trap, draft restore, name pre-fill, real sending (success, 500, network failure), double submit |
 | `responsive.test.js` | 11 | No horizontal scrolling at 320, 375, 414, 768, 1024 and 1440 px in both themes; keyboard tab order; full-page screenshots |
+| `layout-shift.test.js` | 13 | Cumulative Layout Shift with the script served 1 second late (new and returning visitors, phone and desktop) and when GitHub data arrives with 3, 6 and 8 repositories |
 
 Run them with `cd tests && npm install && npm test` (about one minute; Chrome must be installed).
 
@@ -368,6 +375,7 @@ were not used for testing.
 | Rendering code mistakes could be reported as "network errors" | Reviewing the first version of `loadRepos()` | Only the request is inside `try/catch`; display code runs outside it |
 | Empty gap in the header | Reviewing the header layout | Replaced a fixed `min-height` on the message with `:empty { display: none }` |
 | Unused `catch (error)` variables; raw `&` in the tagline (from Assignment 2) | ESLint and html-validate | Removed the unused bindings; encoded the ampersand |
+| A later Lighthouse run scored Performance 97 with a layout shift of 0.104 (earlier run: 100 and 0) | The whole `<main>` had moved, so something in the header changed height after the first paint. A test that serves `script.js` one second late reproduced it (0.06 – 0.28 shift): the greeting started empty and was filled in by JavaScript, and a returning visitor's name form disappeared. Loading the GitHub data added another 0.08 – 0.20 | Static default greeting text with a reserved line; a `has-name` class set by a script in `<head>` before the first paint decides whether the name form or the "Not you?" link is shown; GitHub controls are disabled instead of hidden; placeholders are sized like real cards and match the last saved list. Re-measured: 0.01 and 0 – 0.04. A regression suite (`layout-shift.test.js`) now guards it, and three more Lighthouse runs all scored 100 |
 | Old tests failed after the redesign | Test run after the form and filter changes | The failures were expected (different button attributes and a more specific error message); the tests were updated |
 | Saved data could be edited or corrupted (negative visit count, `javascript:` links, a time stored in the future) | Thinking through what happens if a visitor edits `localStorage`, then writing tests that do it | Every saved value is validated on load and has a safe default |
 
