@@ -438,6 +438,81 @@ main a:focus-visible {
 
 
 /* =========================
+   Visitor bar and session info
+   (the header is burgundy in both themes, so these colours are fixed)
+========================= */
+
+.visitor-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 0;
+}
+
+.visitor-form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.visitor-form input {
+  width: 220px;
+  max-width: 100%;
+  background-color: #fff;
+  color: #222;
+  border-color: transparent;
+}
+
+.visitor-form input::placeholder {
+  color: #757575;
+}
+
+.visitor-form button {
+  background-color: #f8d7e2;
+  color: #800020;
+}
+
+.visitor-form button:hover {
+  background-color: #fff;
+}
+
+.link-btn {
+  background: none;
+  color: #fff;
+  text-decoration: underline;
+  padding: 6px 4px;
+}
+
+.link-btn:hover {
+  background: none;
+  color: #f7c5d5;
+}
+
+.visitor-message {
+  margin: 4px 0 0;
+  font-weight: bold;
+  color: #ffe0e8;
+}
+
+.visitor-message:empty {
+  display: none;
+}
+
+.session-info {
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: #f7e0e8;
+}
+
+#sessionTimer {
+  font-variant-numeric: tabular-nums;
+}
+
+
+/* =========================
    Form Feedback
 ========================= */
 

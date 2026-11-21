@@ -12,6 +12,17 @@
   <!-- Inline SVG favicon: avoids an extra request and a 404 for favicon.ico -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23800020'/%3E%3Ctext x='32' y='45' font-size='38' font-family='Arial' font-weight='bold' text-anchor='middle' fill='white'%3ES%3C/text%3E%3C/svg%3E">
 
+  <!-- Apply the saved (or system) theme before the first paint to avoid a flash of the wrong theme -->
+  <script>
+    try {
+      var saved = JSON.parse(localStorage.getItem("portfolioState") || "{}");
+      var dark = saved.theme
+        ? saved.theme === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      if (dark) document.documentElement.classList.add("dark-mode");
+    } catch (error) { /* storage unavailable: keep the default light theme */ }
+  </script>
+
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- defer: the script downloads in parallel and runs after the HTML is parsed -->
@@ -37,13 +48,44 @@
       <a href="#contact">Contact</a>
     </nav>
 
-    <!-- Greeting Message -->
-    <p id="greeting"></p>
+    <!-- Greeting Message (personalised once the visitor saves a name) -->
+    <p id="greeting" aria-live="polite"></p>
 
-    <!-- Theme Button -->
-    <button id="themeButton" type="button">
-      Dark Mode
-    </button>
+    <!-- Visitor name + theme (state saved in localStorage) -->
+    <div class="visitor-bar">
+
+      <form id="visitorForm" class="visitor-form" novalidate>
+        <label for="visitorName" class="visually-hidden">Your name</label>
+        <input
+          type="text"
+          id="visitorName"
+          name="visitorName"
+          placeholder="Enter your name"
+          maxlength="30"
+          autocomplete="given-name"
+        >
+        <button type="submit">Save Name</button>
+      </form>
+
+      <button id="clearVisitor" class="link-btn" type="button" hidden>
+        Not you? Change name
+      </button>
+
+      <button id="themeButton" type="button">
+        Dark Mode
+      </button>
+
+    </div>
+
+    <p id="visitorMessage" class="visitor-message" role="status" aria-live="polite"></p>
+
+    <!-- Visit counter and time-on-site timer -->
+    <p class="session-info">
+      <span id="visitCount"></span>
+      <span id="visitDivider" aria-hidden="true">&bull;</span>
+      Time on site:
+      <span id="sessionTimer" role="timer" aria-live="off">00:00</span>
+    </p>
 
   </header>
 
