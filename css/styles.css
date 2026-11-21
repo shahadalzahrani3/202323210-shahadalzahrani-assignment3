@@ -1,0 +1,500 @@
+
+/* =========================
+   General
+========================= */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background-color: #fff7fa;
+  color: #222;
+  line-height: 1.6;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Always hide elements with the hidden attribute */
+[hidden] {
+  display: none !important;
+}
+
+
+/* =========================
+   Header
+========================= */
+
+header {
+  background: linear-gradient(135deg, #800020, #9b2c4f);
+  color: white;
+  text-align: center;
+  padding: 45px 20px;
+}
+
+header h1 {
+  margin: 0;
+  font-size: 38px;
+}
+
+.tagline {
+  margin: 10px 0 20px;
+}
+
+
+/* =========================
+   Navigation
+========================= */
+
+nav {
+  margin-bottom: 20px;
+}
+
+nav a {
+  color: white;
+  text-decoration: none;
+  font-weight: bold;
+  margin: 0 15px;
+  transition: color 0.3s ease;
+}
+
+nav a:hover {
+  color: #f7c5d5;
+}
+
+
+/* =========================
+   Greeting
+========================= */
+
+#greeting {
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+
+/* =========================
+   Main Content
+========================= */
+
+main {
+  max-width: 1050px;
+  margin: auto;
+  padding: 40px 25px;
+}
+
+section {
+  margin-bottom: 60px;
+}
+
+h2 {
+  color: #9b2c4f;
+  font-size: 28px;
+}
+
+
+/* =========================
+   Project Filter Buttons
+   Assignment 2
+========================= */
+
+.filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 20px 0 25px;
+}
+
+.filter-btn {
+  background-color: #f8d7e2;
+  color: #800020;
+  border: 2px solid #9b2c4f;
+  border-radius: 25px;
+  padding: 10px 18px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.filter-btn:hover {
+  background-color: #9b2c4f;
+  color: white;
+  transform: translateY(-2px);
+}
+
+.filter-btn.active {
+  background-color: #800020;
+  color: white;
+  border-color: #800020;
+}
+
+#noProjectsMessage {
+  padding: 15px;
+  background-color: #f8d7e2;
+  color: #800020;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: bold;
+}
+
+
+/* =========================
+   Projects
+========================= */
+
+.projects-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 25px;
+}
+
+.project-card {
+  flex: 1 1 350px;
+  min-width: 0;
+  background-color: white;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 14px rgba(128, 0, 32, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: fadeIn 0.4s ease;
+}
+
+.project-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 8px 22px rgba(128, 0, 32, 0.2);
+}
+
+.project-card h3 {
+  color: #8f2345;
+}
+
+
+/* =========================
+   Project Images
+========================= */
+
+.project-image-box {
+  width: 100%;
+  height: 280px;
+  background-color: #f6e4ea;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.project-image {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+/* Slight zoom for event image */
+.event-image {
+  transform: scale(1.06);
+}
+
+
+/* =========================
+   Achievements
+========================= */
+
+.achievements-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.achievement-card {
+  flex: 1 1 250px;
+  min-width: 0;
+  background-color: white;
+  padding: 20px;
+  border-radius: 12px;
+  border-top: 4px solid #9b2c4f;
+  box-shadow: 0 4px 12px rgba(128, 0, 32, 0.12);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.achievement-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(128, 0, 32, 0.2);
+}
+
+.achievement-card h3 {
+  color: #8f2345;
+  margin-top: 0;
+}
+
+
+/* =========================
+   Contact Form
+========================= */
+
+form {
+  max-width: 550px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+label {
+  font-weight: bold;
+}
+
+input,
+textarea {
+  padding: 12px;
+  border: 1px solid #d9a0b3;
+  border-radius: 7px;
+  font-family: Arial, sans-serif;
+  font-size: 15px;
+}
+
+input:focus,
+textarea:focus {
+  outline: 2px solid #9b2c4f;
+}
+
+textarea {
+  min-height: 130px;
+  resize: vertical;
+}
+
+
+/* =========================
+   Buttons
+========================= */
+
+button {
+  background-color: #9b2c4f;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 12px 20px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background-color 0.3s ease, transform 0.3s ease;
+}
+
+button:hover {
+  background-color: #800020;
+}
+
+button:focus-visible,
+nav a:focus-visible {
+  outline: 3px solid #d77b9a;
+  outline-offset: 3px;
+}
+
+
+/* =========================
+   Theme Button
+========================= */
+
+#themeButton {
+  background-color: #f8d7e2;
+  color: #800020;
+}
+
+#themeButton:hover {
+  background-color: white;
+}
+
+
+/* =========================
+   Form Feedback
+========================= */
+
+#formMessage {
+  font-weight: bold;
+  border-radius: 8px;
+}
+
+#formMessage:empty {
+  display: none;
+}
+
+#formMessage.success {
+  padding: 12px;
+  background-color: #e6f5eb;
+  color: #176337;
+  animation: fadeIn 0.4s ease;
+}
+
+#formMessage.error {
+  padding: 12px;
+  background-color: #fde8ed;
+  color: #a11236;
+  animation: fadeIn 0.4s ease;
+}
+
+
+/* =========================
+   Fade Animation
+========================= */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+
+/* =========================
+   Footer
+========================= */
+
+footer {
+  background-color: #5a0017;
+  color: white;
+  text-align: center;
+  padding: 18px;
+}
+
+
+/* =========================
+   Dark Mode
+========================= */
+
+.dark-mode {
+  background-color: #1f0d13;
+  color: white;
+}
+
+.dark-mode h2 {
+  color: #e7a3ba;
+}
+
+.dark-mode .project-card,
+.dark-mode .achievement-card {
+  background-color: #34151f;
+}
+
+.dark-mode .project-card h3,
+.dark-mode .achievement-card h3 {
+  color: #e7a3ba;
+}
+
+.dark-mode .project-image-box {
+  background-color: #4a1b29;
+}
+
+.dark-mode input,
+.dark-mode textarea {
+  background-color: #421925;
+  color: white;
+  border-color: #b85d7c;
+}
+
+.dark-mode input::placeholder,
+.dark-mode textarea::placeholder {
+  color: #d8c2ca;
+}
+
+.dark-mode .filter-btn {
+  background-color: #502431;
+  color: white;
+  border-color: #e7a3ba;
+}
+
+.dark-mode .filter-btn:hover,
+.dark-mode .filter-btn.active {
+  background-color: #e7a3ba;
+  color: #30101b;
+}
+
+.dark-mode #noProjectsMessage {
+  background-color: #502431;
+  color: white;
+}
+
+.dark-mode #formMessage.success {
+  background-color: #214932;
+  color: #c4f2d2;
+}
+
+.dark-mode #formMessage.error {
+  background-color: #602839;
+  color: #ffe0e8;
+}
+
+.dark-mode footer {
+  background-color: #3d0010;
+}
+
+
+/* =========================
+   Responsive Design
+========================= */
+
+@media (max-width: 768px) {
+
+  header {
+    padding: 30px 15px;
+  }
+
+  header h1 {
+    font-size: 30px;
+  }
+
+  nav a {
+    display: block;
+    margin: 8px 0;
+  }
+
+  .projects-container,
+  .achievements-container {
+    flex-direction: column;
+  }
+
+  .project-image-box {
+    height: 240px;
+  }
+
+  .filter-buttons {
+    gap: 8px;
+  }
+
+  .filter-btn {
+    padding: 9px 14px;
+    font-size: 14px;
+  }
+
+  main {
+    padding: 25px 15px;
+  }
+
+  form {
+    max-width: 100%;
+  }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+}

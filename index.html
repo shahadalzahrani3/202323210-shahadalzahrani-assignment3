@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Shahad Alzahrani | Portfolio</title>
+
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header>
+
+    <h1>Shahad Alzahrani</h1>
+
+    <p class="tagline">
+      Computer Science Student | Data Analytics & Web Development
+    </p>
+
+    <!-- Navigation -->
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#achievements">Achievements</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <!-- Greeting Message -->
+    <p id="greeting"></p>
+
+    <!-- Theme Button -->
+    <button id="themeButton" type="button">
+      Dark Mode
+    </button>
+
+  </header>
+
+
+  <main>
+
+    <!-- About Me -->
+    <section id="about">
+
+      <h2>About Me</h2>
+
+      <p>
+        Hello! I am a Computer Science student interested in data analytics,
+        programming, and web development. I enjoy learning new technologies
+        and building useful applications.
+      </p>
+
+      <p>
+        <strong>Skills:</strong>
+        Python, Java, SQL, HTML, CSS, JavaScript
+      </p>
+
+    </section>
+
+
+    <!-- Projects -->
+    <section id="projects">
+
+      <h2>Projects</h2>
+
+      <p>Explore my projects by selecting a category.</p>
+
+      <!-- Assignment 2: Project Filtering -->
+      <div class="filter-buttons" role="group" aria-label="Filter projects">
+
+        <button type="button" class="filter-btn active"
+                data-filter="all" aria-pressed="true">
+          All Projects
+        </button>
+
+        <button type="button" class="filter-btn"
+                data-filter="web" aria-pressed="false">
+          Web Development
+        </button>
+
+        <button type="button" class="filter-btn"
+                data-filter="database" aria-pressed="false">
+          Database
+        </button>
+
+      </div>
+
+      <div class="projects-container">
+
+        <!-- Project 1 -->
+        <div class="project-card" data-category="web">
+
+          <div class="project-image-box">
+
+            <img
+              src="assets/images/event-project.png"
+              alt="Event Management System project"
+              class="project-image event-image"
+              loading="lazy"
+            >
+
+          </div>
+
+          <h3>Event Management System</h3>
+
+          <p>
+            A system designed to help users organize and manage events
+            using a simple and user-friendly interface.
+          </p>
+
+        </div>
+
+
+        <!-- Project 2 -->
+        <div class="project-card" data-category="database">
+
+          <div class="project-image-box">
+
+            <img
+              src="assets/images/exam-project.png"
+              alt="Exam Scheduler Database project"
+              class="project-image"
+              loading="lazy"
+            >
+
+          </div>
+
+          <h3>Exam Scheduler Database</h3>
+
+          <p>
+            A database project designed to organize and schedule final
+            exams using structured data and SQL.
+          </p>
+
+        </div>
+
+      </div>
+
+      <!-- Message when no projects match -->
+      <p id="noProjectsMessage" role="status" hidden>
+        No projects found in this category. Please try another filter.
+      </p>
+
+    </section>
+
+
+    <!-- Achievements -->
+    <section id="achievements">
+
+      <h2>Achievements</h2>
+
+      <div class="achievements-container">
+
+        <div class="achievement-card">
+
+          <h3>Saudi Aramco Scholarship</h3>
+
+          <p>
+            Selected for the Saudi Aramco CDPNE scholarship program
+            in the Computer Science track.
+          </p>
+
+        </div>
+
+
+        <div class="achievement-card">
+
+          <h3>IELTS Achievement</h3>
+
+          <p>
+            Achieved an overall IELTS score of 7.0.
+          </p>
+
+        </div>
+
+
+        <div class="achievement-card">
+
+          <h3>Research Poster</h3>
+
+          <p>
+            Created a research poster about how e-commerce companies
+            prevent fraud and improve online security.
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+
+    <!-- Contact -->
+    <section id="contact">
+
+      <h2>Contact Me</h2>
+
+      <form id="contactForm" novalidate>
+
+        <label for="name">Name</label>
+
+        <input
+          type="text"
+          id="name"
+          name="name"
+          placeholder="Enter your name"
+          required
+        >
+
+
+        <label for="email">Email</label>
+
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="Enter your email"
+          required
+        >
+
+
+        <label for="message">Message</label>
+
+        <textarea
+          id="message"
+          name="message"
+          placeholder="Enter your message"
+          required
+        ></textarea>
+
+
+        <button type="submit">
+          Send Message
+        </button>
+
+        <!-- Success and error feedback -->
+        <p id="formMessage" role="status" aria-live="polite"></p>
+
+      </form>
+
+    </section>
+
+  </main>
+
+
+  <!-- Footer -->
+  <footer>
+
+    <p>
+      &copy; 2026 Shahad Alzahrani. All rights reserved.
+    </p>
+
+  </footer>
+
+
+  <script src="js/script.js"></script>
+
+</body>
+
+</html>
