@@ -54,11 +54,13 @@ const GOOD = [
     const { ctx, page } = await pageWith(ok(GOOD));
     await goto(page); await sleep(500);
     assert(page.apiCalls === 0, "calls before scroll: " + page.apiCalls);
-    assert((await page.$$(".skeleton")).length === 3, "skeleton placeholders shown");
+    assert((await page.$$(".skeleton")).length === 6, "6 skeleton placeholders on a first visit");
+    assert(await page.$eval("#repoSearch", (e) => e.disabled), "controls disabled while loading");
     await toRepos(page); await waitDone(page);
     assert(page.apiCalls === 1, "calls after scroll: " + page.apiCalls);
     assert(page.lastApiUrl.includes("/users/shahadalzahrani3/repos"), page.lastApiUrl);
     assert((await names(page)).length === 6, "6 cards");
+    assert(!(await page.$eval("#repoSearch", (e) => e.disabled)), "controls enabled after loading");
     assert(/^Showing 6 of 6 repositories/.test(await text(page, "#repoStatus")), await text(page, "#repoStatus"));
     assert(page.errors.length === 0, page.errors.join("; "));
     await ctx.close();
@@ -146,7 +148,7 @@ const GOOD = [
       const msg = await text(page, "#repoErrorText");
       assert(pattern.test(msg), "message: " + msg);
       assert((await page.$$(".skeleton")).length === 0, "skeleton removed");
-      assert(await hidden(page, "#repoControls"), "controls hidden");
+      assert(await page.$eval("#repoSearch", (e) => e.disabled), "controls disabled");
       assert(await page.$eval("#repoError a", (a) => a.href) === "https://github.com/shahadalzahrani3", "fallback link");
       assert(!page.errors.some((e) => e.startsWith("pageerror")), page.errors.join("; "));
       await ctx.close();
@@ -191,11 +193,20 @@ const GOOD = [
     await ctx.close();
   });
 
+  await test("loading placeholders match the size of the last saved list (avoids layout jumps)", async () => {
+    const { ctx, page } = await pageWith(ok(GOOD));
+    await goto(page);
+    await page.evaluate(() => localStorage.setItem("portfolioRepoCache", JSON.stringify({ user: "shahadalzahrani3", savedAt: Date.now() - 3600000, repos: [1, 2, 3, 4].map((i) => ({ name: "r" + i, url: "https://github.com/a/r" + i })) })));
+    await page.reload({ waitUntil: "load" }); await sleep(300); // before the section is near the screen
+    assert((await page.$$(".skeleton")).length === 4, "4 placeholders, got " + (await page.$$(".skeleton")).length);
+    await ctx.close();
+  });
+
   await test("empty account: friendly status, controls hidden", async () => {
     const { ctx, page } = await pageWith(ok([]));
     await goto(page); await toRepos(page); await waitDone(page);
     assert(/No public repositories/.test(await text(page, "#repoStatus")), await text(page, "#repoStatus"));
-    assert(await hidden(page, "#repoControls"), "controls hidden");
+    assert(await page.$eval("#repoSearch", (e) => e.disabled), "controls disabled");
     assert(await hidden(page, "#repoEmpty"), "no empty-search box");
     await ctx.close();
   });

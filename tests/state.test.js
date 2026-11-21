@@ -15,12 +15,14 @@ const { startServer, launch, watchErrors, makeRunner, assert, sleep, shot } = re
     return { ctx, page };
   };
   const text = (page, sel) => page.$eval(sel, (e) => e.textContent.trim());
+  const shown = (page, sel) => page.$eval(sel, (e) => getComputedStyle(e).display !== "none");
   const state = (page) => page.evaluate(() => JSON.parse(localStorage.getItem("portfolioState") || "null"));
 
   await test("page loads with no console errors and shows a greeting", async () => {
     const { ctx, page } = await fresh();
     const g = await text(page, "#greeting");
     assert(/^Good (morning|afternoon|evening)! Welcome to my portfolio\.$/.test(g), "greeting: " + g);
+    assert(await shown(page, "#visitorForm") && !(await shown(page, "#clearVisitor")), "new visitor sees the name form");
     assert(page.errors.length === 0, page.errors.join("; "));
     await ctx.close();
   });
@@ -67,13 +69,14 @@ const { startServer, launch, watchErrors, makeRunner, assert, sleep, shot } = re
     await page.click("#visitorForm button");
     const g = await text(page, "#greeting");
     assert(g.includes("Sara Al-Qahtani"), "greeting: " + g);
-    assert(await page.$eval("#visitorForm", (e) => e.hidden), "form hidden");
-    assert(!(await page.$eval("#clearVisitor", (e) => e.hidden)), "change link shown");
+    assert(!(await shown(page, "#visitorForm")), "form hidden");
+    assert(await shown(page, "#clearVisitor"), "change link shown");
     await page.reload({ waitUntil: "load" });
     assert((await text(page, "#greeting")).includes("Sara Al-Qahtani"), "persists");
     await page.click("#clearVisitor");
     assert(!(await text(page, "#greeting")).includes("Sara"), "cleared");
-    assert(!(await page.$eval("#visitorForm", (e) => e.hidden)), "form back");
+    assert(await shown(page, "#visitorForm"), "form back");
+    assert(!(await shown(page, "#clearVisitor")), "change link hidden again");
     assert((await state(page)).visitorName === "", "state cleared");
     await ctx.close();
   });

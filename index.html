@@ -20,7 +20,10 @@
         ? saved.theme === "dark"
         : window.matchMedia("(prefers-color-scheme: dark)").matches;
       if (dark) document.documentElement.classList.add("dark-mode");
-    } catch (error) { /* storage unavailable: keep the default light theme */ }
+      // A saved name changes the header layout (name form -> "Not you?" link),
+      // so set this class now, before the first paint, to avoid a layout jump
+      if (saved.visitorName) document.documentElement.classList.add("has-name");
+    } catch (error) { /* storage unavailable: keep the defaults */ }
   </script>
 
   <!-- Open the connection to the GitHub API early (used by the repositories section) -->
@@ -53,7 +56,7 @@
     </nav>
 
     <!-- Greeting Message (personalised once the visitor saves a name) -->
-    <p id="greeting" aria-live="polite"></p>
+    <p id="greeting" aria-live="polite">Welcome to my portfolio.</p>
 
     <!-- Visitor name + theme (state saved in localStorage) -->
     <div class="visitor-bar">
@@ -71,7 +74,7 @@
         <button type="submit">Save Name</button>
       </form>
 
-      <button id="clearVisitor" class="link-btn" type="button" hidden>
+      <button id="clearVisitor" class="link-btn" type="button">
         Not you? Change name
       </button>
 
@@ -183,8 +186,8 @@
 
       <!-- Messages that change with the visitor's choices -->
       <div class="project-status" role="status" aria-live="polite">
-        <p id="levelMessage" class="level-message"></p>
-        <p id="projectCount" class="project-count"></p>
+        <p id="levelMessage" class="level-message">Showing projects of every level. Choose Beginner or Advanced to match your experience.</p>
+        <p id="projectCount" class="project-count">Showing 2 of 2 projects</p>
       </div>
 
       <!--
@@ -285,25 +288,26 @@
         loaded with the GitHub REST API.
       </p>
 
-      <!-- Search, filter and sort (shown once the data has loaded) -->
-      <div class="controls" id="repoControls" hidden>
+      <!-- Search, filter and sort (disabled until the data has loaded;
+           kept in place so the page does not jump when the data arrives) -->
+      <div class="controls" id="repoControls">
 
         <div class="control-group">
           <label class="control-label" for="repoSearch">Search</label>
           <input type="search" id="repoSearch" class="control-input"
-                 placeholder="Name or description" autocomplete="off">
+                 placeholder="Name or description" autocomplete="off" disabled>
         </div>
 
         <div class="control-group">
           <label class="control-label" for="repoLanguage">Language</label>
-          <select id="repoLanguage">
+          <select id="repoLanguage" disabled>
             <option value="all">All languages</option>
           </select>
         </div>
 
         <div class="control-group">
           <label class="control-label" for="repoSort">Sort by</label>
-          <select id="repoSort">
+          <select id="repoSort" disabled>
             <option value="updated">Recently updated</option>
             <option value="stars">Most stars</option>
             <option value="name">Name A &ndash; Z</option>

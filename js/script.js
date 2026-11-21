@@ -230,9 +230,10 @@
       ? "Good " + timeOfDay() + ", " + name + "! Welcome to my portfolio."
       : "Good " + timeOfDay() + "! Welcome to my portfolio.";
 
-    // Show the form for new visitors, the "change name" link for known ones
-    visitorForm.hidden = Boolean(name);
-    clearVisitor.hidden = !name;
+    // CSS shows the form for new visitors and the "change name" link for
+    // known ones. The class is also set by a small script in <head> before
+    // the first paint, so the header does not change size when this runs.
+    document.documentElement.classList.toggle("has-name", Boolean(name));
 
     // Other features (project messages, contact form) can react to this
     document.dispatchEvent(new CustomEvent("visitorchange"));
@@ -473,7 +474,6 @@
   const GITHUB_PROFILE_URL = "https://github.com/";
 
   const repoList = $("#repoList");
-  const repoControls = $("#repoControls");
   const repoSearch = $("#repoSearch");
   const repoLanguage = $("#repoLanguage");
   const repoSortSelect = $("#repoSort");
@@ -644,21 +644,40 @@
 
   // ----- screen states: loading, error, data -----
 
+  function setRepoControlsEnabled(enabled) {
+    [repoSearch, repoLanguage, repoSortSelect].forEach(function (control) {
+      control.disabled = !enabled;
+    });
+  }
+
+  // Show as many placeholders as there will probably be cards: the size of
+  // the last saved list, or 6 for a first visit. This keeps the content
+  // below from jumping when the real cards arrive.
   function showLoading() {
+    const cached = readRepoCache();
+    const count = cached && cached.repos.length > 0
+      ? Math.min(cached.repos.length, 12)
+      : 6;
+    const placeholders = [];
+
+    for (let i = 0; i < count; i++) {
+      placeholders.push(el("div", "skeleton"));
+    }
+
     repoList.setAttribute("aria-busy", "true");
-    repoList.replaceChildren(el("div", "skeleton"), el("div", "skeleton"), el("div", "skeleton"));
+    repoList.replaceChildren(...placeholders);
     repoStatus.textContent = "Loading repositories from GitHub...";
     repoNotice.hidden = true;
     repoError.hidden = true;
     repoEmpty.hidden = true;
-    repoControls.hidden = true;
+    setRepoControlsEnabled(false);
   }
 
   function showError(error) {
     repoList.setAttribute("aria-busy", "false");
     repoList.replaceChildren();
     repoStatus.textContent = "";
-    repoControls.hidden = true;
+    setRepoControlsEnabled(false);
     repoEmpty.hidden = true;
     repoErrorText.textContent = error.message;
     repoError.hidden = false;
@@ -672,7 +691,7 @@
     repoNotice.textContent = notice || "";
 
     buildLanguageOptions();
-    repoControls.hidden = repos.length === 0;
+    setRepoControlsEnabled(repos.length > 0);
     renderRepos();
   }
 
