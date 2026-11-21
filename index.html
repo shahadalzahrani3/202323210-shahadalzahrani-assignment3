@@ -400,39 +400,60 @@
 
       <form id="contactForm" novalidate>
 
-        <label for="name">Name</label>
+        <div class="field">
+          <label for="name">Name</label>
+          <input
+            type="text"
+            id="name"
+            name="name"
+            placeholder="Enter your name"
+            autocomplete="name"
+            maxlength="50"
+            required
+            aria-describedby="nameError"
+          >
+          <p class="field-error" id="nameError" aria-live="polite"></p>
+        </div>
 
-        <input
-          type="text"
-          id="name"
-          name="name"
-          placeholder="Enter your name"
-          required
-        >
+        <div class="field">
+          <label for="email">Email</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            autocomplete="email"
+            maxlength="254"
+            required
+            aria-describedby="emailError"
+          >
+          <p class="field-error" id="emailError" aria-live="polite"></p>
+        </div>
 
+        <div class="field">
+          <label for="message">Message</label>
+          <textarea
+            id="message"
+            name="message"
+            placeholder="Enter your message (at least 10 characters)"
+            maxlength="500"
+            required
+            aria-describedby="messageCounter messageError"
+          ></textarea>
+          <p class="field-hint">
+            <span>Your draft is saved only in this browser until you send it.</span>
+            <span id="messageCounter">0 / 500</span>
+          </p>
+          <p class="field-error" id="messageError" aria-live="polite"></p>
+        </div>
 
-        <label for="email">Email</label>
+        <!-- Spam trap: hidden from people, but simple bots tend to fill it in -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="website">Leave this field empty</label>
+          <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+        </div>
 
-        <input
-          type="email"
-          id="email"
-          name="email"
-          placeholder="Enter your email"
-          required
-        >
-
-
-        <label for="message">Message</label>
-
-        <textarea
-          id="message"
-          name="message"
-          placeholder="Enter your message"
-          required
-        ></textarea>
-
-
-        <button type="submit">
+        <button type="submit" id="submitButton">
           Send Message
         </button>
 

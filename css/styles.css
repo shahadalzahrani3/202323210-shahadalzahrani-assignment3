@@ -569,7 +569,56 @@ textarea {
   max-width: 550px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field-error {
+  margin: 0;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--error-text);
+}
+
+.field-error:empty {
+  display: none;
+}
+
+.field-hint {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+#messageCounter {
+  white-space: nowrap;
+}
+
+#messageCounter.near-limit {
+  color: var(--error-text);
+  font-weight: bold;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border: 2px solid var(--error-text);
+}
+
+/* Spam trap: moved off-screen (not display:none, which bots detect) */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 
@@ -590,6 +639,11 @@ button {
 
 button:hover {
   background-color: var(--primary-dark);
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
 }
 
 button:focus-visible,

@@ -25,7 +25,16 @@
     githubUser: "shahadalzahrani3",   // whose repositories are shown
     repoCacheKey: "portfolioRepoCache",
     repoCacheMinutes: 10,             // reuse saved data for this long
-    requestTimeoutMs: 8000            // give up on the API after 8 seconds
+    requestTimeoutMs: 8000,           // give up on the API after 8 seconds
+
+    // Contact form
+    // Paste a form service URL (for example a Formspree endpoint) here to
+    // send real messages. While it is empty the form runs in demo mode:
+    // everything is validated, but nothing is sent anywhere.
+    formEndpoint: "",
+    draftKey: "portfolioDraft",
+    lastMessageKey: "portfolioLastMessage",
+    messageCooldownSeconds: 30
   };
 
 
@@ -83,6 +92,13 @@
         return true;
       } catch (error) {
         return false;
+      }
+    },
+    remove(key) {
+      try {
+        localStorage.removeItem(key);
+      } catch (error) {
+        /* nothing to remove */
       }
     }
   };
@@ -858,42 +874,362 @@
 
   /* ========================================================
      9. Contact form
-     (Assignment 2 version — replaced in a later commit)
+
+     Submitting runs these steps in order and stops at the first
+     one that fails:
+       1. spam trap: a filled hidden field means a bot
+       2. every field passes its rules (shown next to the field)
+       3. the visitor is not sending messages too quickly
+       4. send (or demo mode) while the button shows "Sending..."
+       5. success: clear the form and the saved draft
+          failure: keep what was typed and explain what happened
   ======================================================== */
+
+  const MESSAGE_MIN = 10;
+  const MESSAGE_MAX = 500;
 
   const contactForm = $("#contactForm");
   const formMessage = $("#formMessage");
+  const submitButton = $("#submitButton");
+  const messageCounter = $("#messageCounter");
+  const honeypot = $("#website");
 
-  contactForm.addEventListener("submit", function (event) {
+  const fields = {
+    name: $("#name"),
+    email: $("#email"),
+    message: $("#message")
+  };
 
-    event.preventDefault();
+  // A field only shows errors after the visitor has interacted with it
+  const touched = { name: false, email: false, message: false };
 
-    const name = $("#name").value.trim();
-    const email = $("#email").value.trim();
-    const message = $("#message").value.trim();
+  // Letters, digits and the usual symbols; domain labels cannot start or
+  // end with a hyphen
+  const EMAIL_PATTERN =
+    /^[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)+$/;
 
+  // Each rule returns an error message, or "" when the value is fine
+  const FORM_RULES = {
+
+    name: function (value) {
+      if (!value) {
+        return "Please enter your name.";
+      }
+      if (value.length < 2) {
+        return "Your name must be at least 2 characters.";
+      }
+      if (value.length > 50) {
+        return "Your name must be 50 characters or fewer.";
+      }
+      if (!/^[\p{L}][\p{L}\p{M}\s'’.-]*$/u.test(value)) {
+        return "Your name can only contain letters, spaces, hyphens and apostrophes.";
+      }
+      return "";
+    },
+
+    email: function (value) {
+      if (!value) {
+        return "Please enter your email address.";
+      }
+      if (/\s/.test(value)) {
+        return "Email addresses cannot contain spaces.";
+      }
+      if (value.length > 254) {
+        return "That email address is too long.";
+      }
+
+      const parts = value.split("@");
+      const local = parts[0];
+      const topLevel = value.split(".").pop();
+
+      const looksValid =
+        EMAIL_PATTERN.test(value) &&
+        !value.includes("..") &&
+        !local.startsWith(".") &&
+        !local.endsWith(".") &&
+        topLevel.length >= 2 &&
+        !/^\d+$/.test(topLevel);
+
+      return looksValid
+        ? ""
+        : "Please enter a valid email address, like name@example.com.";
+    },
+
+    message: function (value) {
+      if (!value) {
+        return "Please write a message.";
+      }
+      if (value.length < MESSAGE_MIN) {
+        return "Your message is too short (" + value.length + " of at least " +
+          MESSAGE_MIN + " characters).";
+      }
+      if (value.length > MESSAGE_MAX) {
+        return "Your message is too long (maximum " + MESSAGE_MAX + " characters).";
+      }
+      if (value.split(/\s+/).length < 2) {
+        return "Please write at least two words.";
+      }
+      return "";
+    }
+  };
+
+  // Clean a value before it is checked or sent
+  function fieldValue(name) {
+    const value = fields[name].value.trim();
+    return name === "name" ? value.replace(/\s+/g, " ") : value;
+  }
+
+  function showFieldError(name, message) {
+    $("#" + name + "Error").textContent = message;
+
+    if (message) {
+      fields[name].setAttribute("aria-invalid", "true");
+    } else {
+      fields[name].removeAttribute("aria-invalid");
+    }
+  }
+
+  function checkField(name) {
+    const message = FORM_RULES[name](fieldValue(name));
+    showFieldError(name, message);
+    return message === "";
+  }
+
+  function setFormMessage(text, kind) {
+    formMessage.textContent = text;
     formMessage.classList.remove("success", "error");
 
-    if (!name || !email || !message) {
-      formMessage.textContent = "Please fill in all fields before submitting.";
-      formMessage.classList.add("error");
+    if (kind) {
+      formMessage.classList.add(kind);
+    }
+  }
+
+  function updateCounter() {
+    const length = fields.message.value.length;
+    messageCounter.textContent = length + " / " + MESSAGE_MAX;
+    messageCounter.classList.toggle("near-limit", length >= MESSAGE_MAX * 0.9);
+  }
+
+  // ----- draft: keep what the visitor typed if they leave the page -----
+
+  const saveDraft = debounce(function () {
+    store.write(CONFIG.draftKey, {
+      name: fields.name.value,
+      email: fields.email.value,
+      message: fields.message.value
+    });
+  }, 400);
+
+  function loadDraft() {
+    const draft = store.read(CONFIG.draftKey, null);
+
+    if (!draft || typeof draft !== "object") {
       return;
     }
 
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    Object.keys(fields).forEach(function (name) {
+      if (typeof draft[name] === "string") {
+        fields[name].value = draft[name].slice(0, fields[name].maxLength);
+      }
+    });
+  }
 
-    if (!emailPattern.test(email)) {
-      formMessage.textContent = "Please enter a valid email address.";
-      formMessage.classList.add("error");
-      return;
+  // Use the saved visitor name as a starting point for the Name field
+  function prefillName() {
+    if (state.visitorName && !fields.name.value.trim()) {
+      fields.name.value = state.visitorName;
+    }
+  }
+
+  // ----- sending -----
+
+  function cooldownSecondsLeft() {
+    const last = store.read(CONFIG.lastMessageKey, 0);
+
+    if (!Number.isFinite(last)) {
+      return 0;
     }
 
-    formMessage.textContent =
-      "Thank you, " + name + "! Your form has been validated successfully.";
-    formMessage.classList.add("success");
+    const limit = CONFIG.messageCooldownSeconds * 1000;
+    const left = Math.min(limit, limit - (Date.now() - last));
+
+    return left > 0 ? Math.ceil(left / 1000) : 0;
+  }
+
+  async function sendMessage(payload) {
+    // Demo mode: no service is configured, so nothing leaves the browser
+    if (!CONFIG.formEndpoint) {
+      await new Promise(function (resolve) { setTimeout(resolve, 700); });
+      return { demo: true };
+    }
+
+    const controller = new AbortController();
+    const timer = setTimeout(function () {
+      controller.abort();
+    }, CONFIG.requestTimeoutMs);
+
+    try {
+      // FormData + an Accept header is a "simple" cross-origin request (no
+      // CORS preflight) and is accepted by Formspree and similar services.
+      const body = new FormData();
+
+      Object.keys(payload).forEach(function (key) {
+        body.append(key, payload[key]);
+      });
+
+      const response = await fetch(CONFIG.formEndpoint, {
+        method: "POST",
+        headers: { Accept: "application/json" },
+        body: body,
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw new Error("The form service answered with status " + response.status);
+      }
+
+      return { demo: false };
+
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function resetContactForm() {
     contactForm.reset();
 
+    Object.keys(fields).forEach(function (name) {
+      touched[name] = false;
+      showFieldError(name, "");
+    });
+
+    updateCounter();
+    store.remove(CONFIG.draftKey);
+  }
+
+  function setSending(isSending) {
+    submitButton.disabled = isSending;
+    submitButton.textContent = isSending ? "Sending..." : "Send Message";
+    contactForm.setAttribute("aria-busy", String(isSending));
+  }
+
+  let sending = false;
+
+  contactForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    if (sending) {
+      return;
+    }
+
+    setFormMessage("", "");
+
+    // Step 1: spam trap. Pretend it worked so the bot learns nothing.
+    if (honeypot.value !== "") {
+      resetContactForm();
+      setFormMessage("Thank you! Your message has been received.", "success");
+      return;
+    }
+
+    // Step 2: every field must pass its rules
+    const invalid = Object.keys(fields).filter(function (name) {
+      touched[name] = true;
+      return !checkField(name);
+    });
+
+    if (invalid.length > 0) {
+      setFormMessage(
+        "Please fix the " + invalid.length + " highlighted field" +
+          (invalid.length === 1 ? "" : "s") + " and try again.",
+        "error"
+      );
+      fields[invalid[0]].focus();
+      return;
+    }
+
+    // Step 3: no rapid repeat submissions
+    const wait = cooldownSecondsLeft();
+
+    if (wait > 0) {
+      setFormMessage(
+        "You just sent a message. Please wait " + wait +
+          " second" + (wait === 1 ? "" : "s") + " before sending another.",
+        "error"
+      );
+      return;
+    }
+
+    // Step 4: send
+    const payload = {
+      name: fieldValue("name"),
+      email: fieldValue("email"),
+      message: fieldValue("message")
+    };
+
+    sending = true;
+    setSending(true);
+
+    try {
+      const result = await sendMessage(payload);
+
+      // Step 5a: success
+      store.write(CONFIG.lastMessageKey, Date.now());
+      resetContactForm();
+      setFormMessage(
+        result.demo
+          ? "Thank you, " + payload.name + "! Your message passed every check. " +
+            "(Demo mode: no mail service is connected, so nothing was actually sent.)"
+          : "Thank you, " + payload.name + "! Your message has been sent.",
+        "success"
+      );
+
+    } catch (error) {
+      // Step 5b: failure. Keep the text so the visitor can try again.
+      setFormMessage(
+        "Sorry, your message could not be sent. Please check your connection and try again.",
+        "error"
+      );
+
+    } finally {
+      sending = false;
+      setSending(false);
+    }
   });
+
+  // Live feedback while typing (only after the visitor has touched a field)
+  contactForm.addEventListener("input", function (event) {
+    const name = event.target.name;
+
+    if (!(name in fields)) {
+      return;
+    }
+
+    if (name === "message") {
+      updateCounter();
+    }
+
+    if (touched[name]) {
+      checkField(name);
+    }
+
+    if (formMessage.classList.contains("error")) {
+      setFormMessage("", "");
+    }
+
+    saveDraft();
+  });
+
+  // Check a field when the visitor leaves it (if they typed something)
+  contactForm.addEventListener("focusout", function (event) {
+    const name = event.target.name;
+
+    if (name in fields && fields[name].value.trim() !== "") {
+      touched[name] = true;
+      checkField(name);
+    }
+  });
+
+  document.addEventListener("visitorchange", prefillName);
 
 
   /* ========================================================
@@ -902,6 +1238,8 @@
 
   applyTheme();
   renderProjects();
+  loadDraft();
+  updateCounter();
   renderVisitor();
   startRepos();
   countVisit();
