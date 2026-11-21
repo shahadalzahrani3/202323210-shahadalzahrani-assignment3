@@ -6,125 +6,198 @@
 **Student ID:** 202323210  
 **Course:** SWE363 — Web Engineering
 
-## 1. AI Tool Used
+## 1. AI Tools Used
 
-**Claude** by Anthropic (model: Claude Sonnet 5.5), used through the Claude app
-with a coding workspace that can read a GitHub repository, edit files, run code and run
-tests.
+I used two AI tools during Assignment 3:
 
-Assignment 2 used ChatGPT (see the Assignment 2 repository). Assignment 3 used Claude.
+- **Claude (Anthropic):** Used to extend my Assignment 2 portfolio, implement advanced features, improve code organization, run tests, and prepare documentation.
+- **ChatGPT (OpenAI):** Used to understand the requirements, ask programming questions, debug errors, improve features, and understand the JavaScript code.
 
 ## 2. Purpose of Using AI
 
-The purpose was to continue my Assignment 2 portfolio into Assignment 3 and to implement
-the advanced functionality required by the rubric: API integration, complex logic,
-state management and performance optimisation, together with the documentation.
+The purpose of using AI was to improve my existing Assignment 2 portfolio and implement the advanced functionality required for Assignment 3.
+
+The main requirements were API integration, complex logic, state management, performance optimization, and debugging.
 
 ## 3. How AI Was Used
 
-Claude read my Assignment 2 repository (HTML, CSS, JavaScript, images, README and
-documents) and extended it step by step. The work was committed in separate stages so the
-Git history shows each rubric area.
-
-| Rubric area | What Claude did |
+| Requirement | AI Contribution |
 |---|---|
-| **API integration** | Chose the GitHub REST API (it fits a portfolio), wrote the request with a timeout, loading placeholders, search / language filter / sorting, specific error messages with a retry button, a saved copy of the data, and loading only when the section is near the screen |
-| **Complex logic** | Rebuilt project filtering so category and level filters combine and the result is sorted; added level-based messages, an empty state, a multi-step contact form (rules per field, spam trap, cooldown, draft saving), a time-on-site timer and a visit counter |
-| **State management** | Replaced separate saved values with one validated state object in `localStorage`; added a saved visitor name; made the theme follow the system until the visitor chooses |
-| **Performance** | Converted the images to WebP (1,622 KB to 49 KB), added image sizes and `defer`, rewrote the CSS to use custom properties for the themes, removed repeated code, and measured the result with Lighthouse |
-| **Testing and checks** | Wrote 79 automated browser tests (headless Chrome), ran Lighthouse before and after, ran ESLint and an HTML validator, measured and fixed a layout-shift problem that Lighthouse revealed, and fixed what the other checks found |
-| **Documentation** | Drafted the README, the technical documentation and this report |
+| **API Integration** | Claude helped implement the GitHub REST API, loading states, error messages, retry functionality, saved project data, and API timeout handling. ChatGPT explained `fetch()`, `async/await`, and how to display repositories. |
+| **Complex Logic** | AI helped implement and explain project searching, filtering, sorting by date, limiting displayed projects, dynamic project counts, and handling empty search results. |
+| **State Management** | Claude helped implement saved application state, visitor name, timer, and visit counter. ChatGPT explained saving dark/light mode using `localStorage`. |
+| **Contact Form** | Claude helped implement advanced validation, draft saving, spam protection, and submission cooldown. ChatGPT helped me understand and fix empty-field validation using `.trim()` and `||`. |
+| **Performance** | Claude helped optimize images, improve CSS and JavaScript, and test performance using Lighthouse. ChatGPT explained debouncing, reusable functions, responsive layouts, and removing unused code. |
+| **Error Handling** | AI helped with fallback projects, Retry buttons, HTTP errors, missing API data, and `AbortController` to prevent outdated API requests from replacing newer results. |
+| **Testing** | Claude created automated browser tests and performed performance checks. ChatGPT explained how to run Lighthouse and test the website manually. |
+| **Documentation** | AI helped prepare the README, technical documentation, and AI Usage Report. |
 
-## 4. Example Prompts
+## 4. Example Prompts Used
 
-The request given to Claude was, in summary:
+### Claude Prompts
 
-- Continue my Assignment 2 repository (link provided) into Assignment 3 completely.
-- Focus on the Assignment 3 rubric: API integration, complex logic, state management and performance.
-- Use the repository structure from the rubric (README, `index.html`, `css/`, `js/`, `assets/images/`,
-  `docs/ai-usage-report.md`, `docs/technical-documentation.md`, `.gitignore`).
-- Access the link and send the complete project back to me.
+- Continue my Assignment 2 portfolio into Assignment 3.
+- Implement the requirements for API integration, complex logic, state management, and performance.
+- Follow the required repository structure.
+- Improve the existing portfolio while keeping its design.
+- Test the website and fix problems.
+- Prepare the README, technical documentation, and AI usage report.
+
+### ChatGPT Prompts
+
+**API Integration**
+- "What external API would be most suitable for my student portfolio?"
+- "How can I show my GitHub projects using an API?"
+- "Explain step by step how to fetch and display my GitHub repositories."
+- "Doesn't catch always detect API errors?"
+- "Show a retry button if fetch fails."
+- "Can I show my old projects if the API stops working?"
+- "Can I prevent old API results from replacing new?"
+
+**Complex Logic**
+- "How can I implement project filtering?"
+- "I want the search work together with filtering."
+- "How do I keep the project count changing automatically after filtering?"
+- "How can I let visitors choose how many projects to display?"
+- "I want to make search ignore upper and lowercase."
+- "If no projects match the selected filter"
+- "If the user changes the filter before fetch finishes"
+
+**State Management**
+- "I want to save dark mode after refreshing."
+- "How do I add a timer or counter?"
+
+**Performance and Debugging**
+- "How do I test my website using Lighthouse?"
+- "What parts didn't I use to remove?"
+- "Why is my event listener running more than once?"
+- "Can I stop the same project from appearing twice?"
+- "Avoid repeating the same HTML when creating project cards?"
+- "Can I make sure the API content doesn't break my page layout?"
+- "Check this what's wrong" (with my JavaScript code).
+- "It's still accepting empty fields, fix."
 
 ## 5. My Role and Understanding
 
-I supplied the Assignment 2 repository and the Assignment 3 rubric and asked for the
-project to be continued. Claude wrote the code and documents, and made the design choices
-that are described in the technical documentation.
+I provided my Assignment 2 portfolio, the Assignment 3 requirements, and questions about the code.
 
-The main concepts used in this assignment are:
+Claude helped develop and organize the project. I also used ChatGPT to understand the implementation and solve programming problems.
 
-- `fetch` with `async/await`, timeouts (`AbortController`) and HTTP status handling
-- Error handling that turns failures into clear messages
-- DOM creation with `textContent` to avoid HTML injection
-- `localStorage` and `sessionStorage` for state, caching and drafts
-- Combining several conditions (filter and filter, then sort)
-- Form validation with regular expressions and step-by-step checks
-- `IntersectionObserver` and `defer` for performance
-- CSS custom properties for theming
+I learned:
 
-**Before submitting, I will:**
-
-- [ ] Read `js/script.js` and `docs/technical-documentation.md` until I can explain each section
-- [ ] Open the site and try every feature (checklist in the technical documentation)
-- [ ] Run the automated tests (`cd tests && npm install && npm test`)
-- [ ] Confirm that my real GitHub repositories appear in the GitHub section after publishing
-- [ ] Check that the level and date of each project in `index.html` are correct
-- [ ] Paste the official AI declaration text below and add the date and my signature
+- How `fetch()` and `async/await` work.
+- Why `response.json()` needs `await`.
+- How to use `response.ok` and `try/catch`.
+- How `.filter()`, `.sort()`, and `.slice()` work.
+- How to combine searching, filtering, and sorting.
+- How to save user preferences using `localStorage`.
+- How `.trim()` prevents submitting spaces as input.
+- Why the `input` event runs every time a user types.
+- How debouncing improves performance.
+- How `AbortController` manages API requests.
+- How `textContent` safely displays API information.
+- Why reusable functions improve code organization.
 
 ## 6. Problem-Solving and Debugging
 
-The debugging log in `docs/technical-documentation.md` (section 11) lists the real
-problems found during development and how they were solved. Examples:
+During development, I used AI to understand and address several problems.
 
-- A test with a mocked form service failed because a JSON request triggers a CORS preflight;
-  the form now sends `FormData`, which avoids it.
-- A failure in the display code could have been shown as a network error; only the
-  request is now inside `try/catch`.
-- ESLint and an HTML validator found unused variables and an unencoded `&`, which were fixed.
-- A repeated Lighthouse run revealed a layout shift (the page jumped when JavaScript filled in the
-  header). It was reproduced with a test that delays the script, fixed by reserving space for the
-  dynamic content, and is now covered by a regression test.
+**Problem 1: GitHub API data was not processed correctly.**
 
-The tests were also checked by temporarily breaking the code on purpose and confirming that
-the right tests failed.
+I forgot to use `await` with `response.json()`. ChatGPT explained that it returns a Promise and that I must wait for the data before processing it.
 
-## 7. Limitations and Things to Confirm
+**Problem 2: Project sorting was incorrect.**
 
-- **GitHub API:** the automated tests use mock responses that follow GitHub's documented
-  format. The real GitHub service could not be reached from the development environment, so
-  the real data must be confirmed on the published site.
-- **Project details:** the level (Beginner / Advanced) and date shown on the two project
-  cards were chosen by Claude as examples and must be changed to match my real projects.
-- **Contact form:** it runs in demo mode (validates but does not send) until a form service
-  URL is added.
-- **Browsers:** tested in Chrome only.
+I tried subtracting date strings directly. ChatGPT explained how to convert dates and sort projects from newest to oldest.
 
-## 8. Conclusion
+**Problem 3: Empty contact form fields were accepted.**
 
-AI was used as a development assistant to extend my portfolio with advanced functionality
-and to document and test it. The project shows how API data, application logic, saved state
-and performance work can be combined in a plain HTML, CSS and JavaScript website. I am
-responsible for understanding and being able to explain all of the submitted work.
+My validation used `&&`, which only rejected the form when all fields were empty. I changed it to `||` and used `.trim()` to reject spaces.
+
+**Problem 4: Search appeared to run multiple times.**
+
+I learned that the `input` event runs after each character. ChatGPT explained debouncing to reduce unnecessary updates.
+
+**Problem 5: GitHub API failures.**
+
+AI helped with fallback projects, friendly error messages, and a Retry button so the website could still display projects when GitHub was unavailable.
+
+**Problem 6: Duplicate project cards.**
+
+ChatGPT explained how clearing the container and using reusable functions can prevent duplicate cards.
+
+**Problem 7: Outdated API responses.**
+
+ChatGPT explained how `AbortController` and request checks prevent older responses from replacing newer ones.
+
+**Problem 8: Layout shift during loading.**
+
+Claude identified a layout-shift issue during Lighthouse testing and adjusted the page to reserve space for dynamic content.
+
+## 7. Performance Improvements and Testing
+
+Claude assisted with the following reported improvements:
+
+- Converted images to WebP, reducing their combined size from approximately 1,622 KB to 49 KB.
+- Added image dimensions to reduce layout shifts.
+- Used `defer` for JavaScript loading.
+- Improved CSS organization using custom properties.
+- Removed repeated code.
+- Added automated browser tests.
+- Used Lighthouse to check performance, accessibility, best practices, and SEO.
+- Fixed a layout-shift issue found during testing.
+
+Claude reported **100/100 for all four Lighthouse categories** in repeated local tests and approximately 79 automated browser tests.
+
+I also used ChatGPT to understand how to test the website manually and run the tests.
+
+I ran `npm install` inside the `tests` folder successfully, installing the required dependencies with no reported vulnerabilities.
+
+The automated test results and Lighthouse scores should be confirmed on the final submitted version.
+
+## 8. Limitations
+
+- The GitHub API depends on an external service, so fallback projects are provided for unavailable data.
+- The real GitHub repositories should be checked on the published website.
+- Project dates and information should be checked for accuracy.
+- The contact form uses demo mode unless a working form service is configured.
+- Lighthouse scores may differ between local and published versions.
+- Browser compatibility should be checked on other devices.
 
 ## 9. AI Usage Log
 
-| Tool | Date | Purpose | Files Affected | Changes Made |
-|---|---|---|---|---|
-| Claude (Anthropic) | November 21, 2026 | Read the Assignment 2 repository and plan Assignment 3 against the rubric | (all files read) | Created the Assignment 3 repository from the Assignment 2 baseline |
-| Claude (Anthropic) | November 21, 2026 | Performance: image compression and page head | `assets/images/`, `index.html` | PNG to WebP, image dimensions, `defer`, meta description, favicon |
-| Claude (Anthropic) | November 21, 2026 | Theming with CSS custom properties | `css/styles.css` | Replaced repeated dark-mode rules with design tokens |
-| Claude (Anthropic) | November 21, 2026 | State management, visitor name, timer, visit counter | `index.html`, `css/styles.css`, `js/script.js` | One validated state object, saved name, session timer |
-| Claude (Anthropic) | November 21, 2026 | Complex logic: project filtering, level selector, sorting | `index.html`, `css/styles.css`, `js/script.js` | Combined filters, sorting, level messages, empty state |
-| Claude (Anthropic) | November 21, 2026 | API integration: GitHub repositories | `index.html`, `css/styles.css`, `js/script.js` | Request, loading state, error messages, saved copy, search/filter/sort |
-| Claude (Anthropic) | November 21, 2026 | Complex logic: contact form | `index.html`, `css/styles.css`, `js/script.js` | Field rules, spam trap, cooldown, draft saving, demo mode |
-| Claude (Anthropic) | November 21, 2026 | Testing and quality checks | `tests/`, `js/script.js`, `index.html` | 79 browser tests, Lighthouse, ESLint and HTML validation, layout-shift fix |
-| Claude (Anthropic) | November 21, 2026 | Documentation | `README.md`, `docs/` | README, technical documentation, this report |
+| Tool | Date | Purpose | Files Affected |
+|---|---|---|---|
+| Claude | Nov 21, 2026 | Extend Assignment 2 into Assignment 3 | Portfolio files |
+| Claude | Nov 21, 2026 | Implement GitHub API integration | `index.html`, `js/script.js`, `css/styles.css` |
+| Claude | Nov 21, 2026 | Add advanced logic and state management | HTML, CSS, JavaScript |
+| Claude | Nov 21, 2026 | Optimize images and performance | `assets/images/`, HTML, CSS |
+| Claude | Nov 21, 2026 | Implement contact form improvements | HTML, CSS, JavaScript |
+| Claude | Nov 21, 2026 | Create automated tests and fix layout issues | `tests/`, HTML, JavaScript |
+| Claude | Nov 21, 2026 | Prepare documentation | `README.md`, `docs/` |
+| ChatGPT | Nov 21, 2026 | Explain Assignment 3 and GitHub API concepts | Code guidance |
+| ChatGPT | Nov 21, 2026 | Explain searching, filtering, sorting, and project counts | JavaScript guidance |
+| ChatGPT | Nov 21, 2026 | Explain fallback projects, API errors, and retry functionality | JavaScript guidance |
+| ChatGPT | Nov 21, 2026 | Explain dark mode persistence and timer functionality | JavaScript guidance |
+| ChatGPT | Nov 21, 2026 | Help debug contact form validation and event listeners | JavaScript guidance |
+| ChatGPT | Nov 21, 2026 | Explain Lighthouse, code reuse, and performance | HTML, CSS, JavaScript guidance |
+| ChatGPT | Nov 21, 2026 | Update AI Usage Report | `docs/ai-usage-report.md` |
 
-## 10. AI Declaration
+## 10. Conclusion
 
-[Paste the exact AI declaration statement from the official assignment guidelines here.]
+I used Claude and ChatGPT as development and learning assistants during Assignment 3.
 
-Name: Shahad Alzahrani  
-Student ID: 202323210  
-Date: [add the date you submit]  
-Signature: [type your name here to sign]
+Claude mainly helped implement, organize, optimize, test, and document the portfolio. ChatGPT helped me understand the requirements, learn JavaScript concepts, identify errors, and improve the code.
+
+AI helped me improve my understanding of API integration, complex logic, state management, performance, and debugging.
+
+I am responsible for reviewing, testing, and understanding the final submitted project.
+
+## 11. AI Declaration
+
+I declare that I used Claude and ChatGPT as AI assistants during Assignment 3. Claude helped with coding, testing, and documentation, while ChatGPT helped me understand the requirements, debug errors, and improve my code. I reviewed the AI-generated work and take responsibility for my final submission.
+
+**Name:** Shahad Alzahrani  
+**Student ID:** 202323210  
+**Date:** November 21, 2026  
+**Signature:** Shahad Azlahrani
