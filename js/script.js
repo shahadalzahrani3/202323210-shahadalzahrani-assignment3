@@ -82,7 +82,7 @@
       try {
         const raw = localStorage.getItem(key);
         return raw === null ? fallback : JSON.parse(raw);
-      } catch (error) {
+      } catch {
         return fallback;
       }
     },
@@ -90,14 +90,14 @@
       try {
         localStorage.setItem(key, JSON.stringify(value));
         return true;
-      } catch (error) {
+      } catch {
         return false;
       }
     },
     remove(key) {
       try {
         localStorage.removeItem(key);
-      } catch (error) {
+      } catch {
         /* nothing to remove */
       }
     }
@@ -282,7 +282,7 @@
     try {
       alreadyCounted = sessionStorage.getItem("portfolioVisitCounted") === "1";
       sessionStorage.setItem("portfolioVisitCounted", "1");
-    } catch (error) {
+    } catch {
       alreadyCounted = true; // storage blocked: do not guess
     }
 
@@ -1183,7 +1183,7 @@
         "success"
       );
 
-    } catch (error) {
+    } catch {
       // Step 5b: failure. Keep the text so the visitor can try again.
       setFormMessage(
         "Sorry, your message could not be sent. Please check your connection and try again.",
