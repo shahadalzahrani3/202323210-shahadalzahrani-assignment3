@@ -8,7 +8,8 @@
    5. Visitor name and greeting
    6. Session: visit counter and time-on-site timer
    7. Projects: filter and sort
-   8. Contact form
+   8. GitHub repositories (external API)
+   9. Contact form
 ========================================================== */
 
 (function () {
@@ -20,7 +21,11 @@
   ======================================================== */
 
   const CONFIG = {
-    storageKey: "portfolioState"
+    storageKey: "portfolioState",
+    githubUser: "shahadalzahrani3",   // whose repositories are shown
+    repoCacheKey: "portfolioRepoCache",
+    repoCacheMinutes: 10,             // reuse saved data for this long
+    requestTimeoutMs: 8000            // give up on the API after 8 seconds
   };
 
 
@@ -31,6 +36,35 @@
   const $ = (selector, root = document) => root.querySelector(selector);
   const $$ = (selector, root = document) =>
     Array.from(root.querySelectorAll(selector));
+
+  // Build an element and set its text safely (textContent never runs HTML,
+  // so data from an API cannot inject markup into the page)
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+
+    if (className) {
+      node.className = className;
+    }
+
+    if (text !== undefined) {
+      node.textContent = text;
+    }
+
+    return node;
+  }
+
+  // Wait until the user stops typing before running expensive work
+  function debounce(callback, delay) {
+    let timeoutId;
+
+    return function () {
+      const args = arguments;
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(function () {
+        callback.apply(null, args);
+      }, delay);
+    };
+  }
 
   // localStorage can throw (private browsing, blocked storage, full quota),
   // so every read and write is wrapped and never crashes the page.
@@ -410,7 +444,420 @@
 
 
   /* ========================================================
-     8. Contact form
+     8. GitHub repositories (external API)
+
+     Flow:
+       1. wait until the section is close to the screen (saves API calls)
+       2. use a saved copy if it is fresh (less than 10 minutes old)
+       3. otherwise call the GitHub REST API (with a timeout)
+       4. on failure show a saved copy if one exists, or a friendly
+          error message with a "Try again" button
+  ======================================================== */
+
+  const GITHUB_PROFILE_URL = "https://github.com/";
+
+  const repoList = $("#repoList");
+  const repoControls = $("#repoControls");
+  const repoSearch = $("#repoSearch");
+  const repoLanguage = $("#repoLanguage");
+  const repoSortSelect = $("#repoSort");
+  const repoStatus = $("#repoStatus");
+  const repoNotice = $("#repoNotice");
+  const repoError = $("#repoError");
+  const repoErrorText = $("#repoErrorText");
+  const repoEmpty = $("#repoEmpty");
+
+  let allRepos = [];
+  let lastSynced = 0;
+
+  // Each kind of failure gets its own plain-language explanation
+  const API_MESSAGES = {
+    network: "I couldn't reach GitHub. Please check your internet connection and try again.",
+    timeout: "GitHub took too long to respond. Please try again in a moment.",
+    "rate-limit": "GitHub has temporarily limited requests from this network. Please try again in a few minutes.",
+    "not-found": "That GitHub account could not be found.",
+    server: "GitHub is having trouble right now. Please try again later.",
+    "bad-data": "GitHub sent data I could not read. Please try again later."
+  };
+
+  class ApiError extends Error {
+    constructor(kind) {
+      super(API_MESSAGES[kind] || API_MESSAGES.server);
+      this.kind = kind;
+    }
+  }
+
+  function statusToError(status) {
+    if (status === 404) {
+      return new ApiError("not-found");
+    }
+
+    if (status === 403 || status === 429) {
+      return new ApiError("rate-limit");
+    }
+
+    return new ApiError("server");
+  }
+
+  // Convert one API item into the small shape the page uses
+  function fromApi(raw) {
+    if (!raw || typeof raw !== "object") {
+      return null;
+    }
+
+    return {
+      name: raw.name,
+      description: raw.description,
+      language: raw.language,
+      stars: raw.stargazers_count,
+      forks: raw.forks_count,
+      updated: Date.parse(raw.pushed_at || raw.updated_at),
+      url: raw.html_url
+    };
+  }
+
+  // Validate a repository (from the API or from the saved copy).
+  // Links must point to github.com, so a bad value cannot become a
+  // javascript: link.
+  function cleanRepo(repo) {
+    if (
+      !repo ||
+      typeof repo.name !== "string" ||
+      typeof repo.url !== "string" ||
+      !repo.url.startsWith(GITHUB_PROFILE_URL)
+    ) {
+      return null;
+    }
+
+    return {
+      name: repo.name,
+      description: typeof repo.description === "string" ? repo.description : "",
+      language: typeof repo.language === "string" ? repo.language : "",
+      stars: Number.isFinite(repo.stars) ? repo.stars : 0,
+      forks: Number.isFinite(repo.forks) ? repo.forks : 0,
+      updated: Number.isFinite(repo.updated) ? repo.updated : 0,
+      url: repo.url
+    };
+  }
+
+  async function fetchRepos() {
+    const controller = new AbortController();
+    const timer = setTimeout(function () {
+      controller.abort();
+    }, CONFIG.requestTimeoutMs);
+
+    const url =
+      "https://api.github.com/users/" +
+      encodeURIComponent(CONFIG.githubUser) +
+      "/repos?per_page=100&sort=updated";
+
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: "application/vnd.github+json" },
+        signal: controller.signal
+      });
+
+      if (!response.ok) {
+        throw statusToError(response.status);
+      }
+
+      const data = await response.json();
+
+      if (!Array.isArray(data)) {
+        throw new ApiError("bad-data");
+      }
+
+      return data.map(fromApi).map(cleanRepo).filter(Boolean);
+
+    } catch (error) {
+      if (error instanceof ApiError) {
+        throw error;
+      }
+
+      if (error.name === "AbortError") {
+        throw new ApiError("timeout");
+      }
+
+      // response.json() throws a SyntaxError when the body is not valid JSON
+      throw new ApiError(error instanceof SyntaxError ? "bad-data" : "network");
+
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // ----- saved copy (cache) -----
+
+  function readRepoCache() {
+    const cache = store.read(CONFIG.repoCacheKey, null);
+
+    if (
+      !cache ||
+      cache.user !== CONFIG.githubUser ||
+      !Number.isFinite(cache.savedAt) ||
+      !Array.isArray(cache.repos)
+    ) {
+      return null;
+    }
+
+    return { savedAt: cache.savedAt, repos: cache.repos.map(cleanRepo).filter(Boolean) };
+  }
+
+  function writeRepoCache(repos) {
+    store.write(CONFIG.repoCacheKey, {
+      user: CONFIG.githubUser,
+      savedAt: Date.now(),
+      repos: repos
+    });
+  }
+
+  function formatTime(timestamp) {
+    return new Date(timestamp).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit"
+    });
+  }
+
+  function formatDate(timestamp) {
+    return new Date(timestamp).toLocaleDateString("en", {
+      year: "numeric",
+      month: "short",
+      day: "numeric"
+    });
+  }
+
+  // ----- screen states: loading, error, data -----
+
+  function showLoading() {
+    repoList.setAttribute("aria-busy", "true");
+    repoList.replaceChildren(el("div", "skeleton"), el("div", "skeleton"), el("div", "skeleton"));
+    repoStatus.textContent = "Loading repositories from GitHub...";
+    repoNotice.hidden = true;
+    repoError.hidden = true;
+    repoEmpty.hidden = true;
+    repoControls.hidden = true;
+  }
+
+  function showError(error) {
+    repoList.setAttribute("aria-busy", "false");
+    repoList.replaceChildren();
+    repoStatus.textContent = "";
+    repoControls.hidden = true;
+    repoEmpty.hidden = true;
+    repoErrorText.textContent = error.message;
+    repoError.hidden = false;
+  }
+
+  function showRepos(repos, synced, notice) {
+    allRepos = repos;
+    lastSynced = synced;
+    repoError.hidden = true;
+    repoNotice.hidden = !notice;
+    repoNotice.textContent = notice || "";
+
+    buildLanguageOptions();
+    repoControls.hidden = repos.length === 0;
+    renderRepos();
+  }
+
+  function buildLanguageOptions() {
+    const previous = repoLanguage.value;
+    const languages = Array.from(
+      new Set(allRepos.map(function (repo) { return repo.language; }).filter(Boolean))
+    ).sort();
+
+    repoLanguage.replaceChildren(new Option("All languages", "all"));
+
+    languages.forEach(function (language) {
+      repoLanguage.append(new Option(language, language));
+    });
+
+    if (allRepos.some(function (repo) { return !repo.language; })) {
+      repoLanguage.append(new Option("No language detected", "none"));
+    }
+
+    // Keep the previous choice if it still exists
+    const stillExists = Array.from(repoLanguage.options).some(function (option) {
+      return option.value === previous;
+    });
+    repoLanguage.value = stillExists ? previous : "all";
+  }
+
+  // ----- search, filter and sort -----
+
+  const REPO_SORTERS = {
+    updated: function (a, b) { return b.updated - a.updated; },
+    stars: function (a, b) { return b.stars - a.stars || b.updated - a.updated; },
+    name: function (a, b) { return a.name.localeCompare(b.name); }
+  };
+
+  function repoMatches(repo) {
+    const query = repoSearch.value.trim().toLowerCase();
+    const language = repoLanguage.value;
+
+    const languageMatches =
+      language === "all" ||
+      (language === "none" ? !repo.language : repo.language === language);
+
+    const searchMatches =
+      !query ||
+      repo.name.toLowerCase().includes(query) ||
+      repo.description.toLowerCase().includes(query);
+
+    return languageMatches && searchMatches;
+  }
+
+  function buildRepoCard(repo) {
+    const card = el("article", "repo-card");
+
+    const title = el("h3");
+    const link = el("a", "", repo.name);
+    link.href = repo.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    title.append(link);
+
+    const description = el(
+      "p",
+      "repo-desc",
+      repo.description || "No description provided."
+    );
+
+    const meta = el("p", "project-meta");
+
+    if (repo.language) {
+      meta.append(el("span", "badge", repo.language));
+    }
+
+    const stars = el("span", "", "\u2605 " + repo.stars);
+    stars.setAttribute("aria-label", repo.stars + " stars");
+
+    const forks = el("span", "", "Forks: " + repo.forks);
+
+    meta.append(stars, forks);
+
+    if (repo.updated) {
+      const updated = el("time", "", "Updated " + formatDate(repo.updated));
+      updated.dateTime = new Date(repo.updated).toISOString();
+      meta.append(updated);
+    }
+
+    card.append(title, description, meta);
+    return card;
+  }
+
+  function renderRepos() {
+    const matching = allRepos.filter(repoMatches).sort(REPO_SORTERS[state.repoSort]);
+
+    repoList.replaceChildren(...matching.map(buildRepoCard));
+    repoList.setAttribute("aria-busy", "false");
+    repoSortSelect.value = state.repoSort;
+
+    repoEmpty.hidden = matching.length > 0 || allRepos.length === 0;
+
+    if (allRepos.length === 0) {
+      repoStatus.textContent = "No public repositories were found for this account yet.";
+      return;
+    }
+
+    repoStatus.textContent =
+      "Showing " + matching.length + " of " + allRepos.length +
+      " repositories (last synced " + formatTime(lastSynced) + ")";
+  }
+
+  repoSearch.addEventListener("input", debounce(renderRepos, 250));
+  repoLanguage.addEventListener("change", renderRepos);
+
+  repoSortSelect.addEventListener("change", function () {
+    if (ALLOWED_VALUES.repoSort.includes(repoSortSelect.value)) {
+      setState({ repoSort: repoSortSelect.value });
+      renderRepos();
+    }
+  });
+
+  $("#repoClear").addEventListener("click", function () {
+    repoSearch.value = "";
+    repoLanguage.value = "all";
+    renderRepos();
+  });
+
+  // ----- loading -----
+
+  let loadingRepos = false;
+
+  async function loadRepos(force) {
+    if (loadingRepos) {
+      return; // ignore double clicks while a request is running
+    }
+
+    loadingRepos = true;
+    showLoading();
+
+    const cached = readRepoCache();
+    const cacheIsFresh =
+      cached && Date.now() - cached.savedAt < CONFIG.repoCacheMinutes * 60000;
+
+    if (cacheIsFresh && !force) {
+      showRepos(cached.repos, cached.savedAt, "");
+      loadingRepos = false;
+      return;
+    }
+
+    // Only the network request is inside try/catch, so a programming
+    // mistake elsewhere is never mistaken for an API failure.
+    let repos = null;
+    let failure = null;
+
+    try {
+      repos = await fetchRepos();
+      writeRepoCache(repos);
+    } catch (error) {
+      failure = error;
+    }
+
+    if (!failure) {
+      showRepos(repos, Date.now(), "");
+    } else if (cached && cached.repos.length > 0) {
+      showRepos(
+        cached.repos,
+        cached.savedAt,
+        failure.message + " Showing the copy saved at " + formatTime(cached.savedAt) + "."
+      );
+    } else {
+      showError(failure);
+    }
+
+    loadingRepos = false;
+  }
+
+  $("#repoRetry").addEventListener("click", function () {
+    loadRepos(true);
+  });
+
+  // Only call the API when the visitor scrolls near the section.
+  // GitHub allows just 60 anonymous requests per hour per network, so
+  // there is no reason to spend one for visitors who never get that far.
+  function startRepos() {
+    showLoading();
+
+    if (!("IntersectionObserver" in window)) {
+      loadRepos(false);
+      return;
+    }
+
+    const observer = new IntersectionObserver(function (entries) {
+      if (entries.some(function (entry) { return entry.isIntersecting; })) {
+        observer.disconnect();
+        loadRepos(false);
+      }
+    }, { rootMargin: "300px" });
+
+    observer.observe($("#github"));
+  }
+
+
+  /* ========================================================
+     9. Contact form
      (Assignment 2 version — replaced in a later commit)
   ======================================================== */
 
@@ -456,6 +903,7 @@
   applyTheme();
   renderProjects();
   renderVisitor();
+  startRepos();
   countVisit();
   startTimer();
 

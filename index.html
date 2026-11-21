@@ -23,6 +23,9 @@
     } catch (error) { /* storage unavailable: keep the default light theme */ }
   </script>
 
+  <!-- Open the connection to the GitHub API early (used by the repositories section) -->
+  <link rel="preconnect" href="https://api.github.com">
+
   <link rel="stylesheet" href="css/styles.css">
 
   <!-- defer: the script downloads in parallel and runs after the HTML is parsed -->
@@ -44,6 +47,7 @@
     <nav>
       <a href="#about">About</a>
       <a href="#projects">Projects</a>
+      <a href="#github">GitHub</a>
       <a href="#achievements">Achievements</a>
       <a href="#contact">Contact</a>
     </nav>
@@ -259,9 +263,85 @@
       </div>
 
       <!-- Shown when no project matches the chosen filters -->
-      <div id="noProjectsMessage" role="status" hidden>
+      <div id="noProjectsMessage" class="empty-box" role="status" hidden>
         <p>No projects match these filters.</p>
         <button type="button" id="noProjectsReset">Show all projects</button>
+      </div>
+
+    </section>
+
+
+    <!-- GitHub Repositories: live data from the GitHub REST API -->
+    <section id="github" aria-labelledby="githubHeading">
+
+      <h2 id="githubHeading">GitHub Repositories</h2>
+
+      <p>
+        Live data from my GitHub account
+        (<a href="https://github.com/shahadalzahrani3" target="_blank"
+            rel="noopener noreferrer">@shahadalzahrani3</a>),
+        loaded with the GitHub REST API.
+      </p>
+
+      <!-- Search, filter and sort (shown once the data has loaded) -->
+      <div class="controls" id="repoControls" hidden>
+
+        <div class="control-group">
+          <label class="control-label" for="repoSearch">Search</label>
+          <input type="search" id="repoSearch" class="control-input"
+                 placeholder="Name or description" autocomplete="off">
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="repoLanguage">Language</label>
+          <select id="repoLanguage">
+            <option value="all">All languages</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label class="control-label" for="repoSort">Sort by</label>
+          <select id="repoSort">
+            <option value="updated">Recently updated</option>
+            <option value="stars">Most stars</option>
+            <option value="name">Name A &ndash; Z</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Loading, result count and notices -->
+      <div class="project-status" role="status" aria-live="polite">
+        <p id="repoStatus" class="project-count"></p>
+      </div>
+
+      <p id="repoNotice" class="notice" hidden></p>
+
+      <div id="repoList" class="repo-grid" aria-busy="true">
+        <noscript>
+          <p>
+            JavaScript is needed to load my repositories here. You can
+            visit <a href="https://github.com/shahadalzahrani3">my GitHub
+            profile</a> directly instead.
+          </p>
+        </noscript>
+      </div>
+
+      <!-- Friendly message when the API request fails -->
+      <div id="repoError" class="error-box" role="alert" hidden>
+        <p id="repoErrorText"></p>
+        <p>
+          You can also
+          <a href="https://github.com/shahadalzahrani3" target="_blank"
+             rel="noopener noreferrer">visit my GitHub profile</a> directly.
+        </p>
+        <button type="button" id="repoRetry">Try again</button>
+      </div>
+
+      <!-- Shown when the search/filter matches nothing -->
+      <div id="repoEmpty" class="empty-box" role="status" hidden>
+        <p>No repositories match your search.</p>
+        <button type="button" id="repoClear">Clear search and filters</button>
       </div>
 
     </section>

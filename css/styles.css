@@ -291,8 +291,8 @@ select {
   color: var(--muted);
 }
 
-/* Empty state when no project matches */
-#noProjectsMessage {
+/* Empty state (no project / repository matches) */
+.empty-box {
   padding: 18px;
   background-color: var(--accent-soft);
   color: var(--primary-dark);
@@ -301,11 +301,11 @@ select {
   font-weight: bold;
 }
 
-#noProjectsMessage p {
+.empty-box p {
   margin: 0 0 12px;
 }
 
-.dark-mode #noProjectsMessage {
+.dark-mode .empty-box {
   color: var(--text);
 }
 
@@ -392,6 +392,103 @@ select {
 /* Slight zoom for event image */
 .event-image {
   transform: scale(1.06);
+}
+
+
+/* =========================
+   GitHub repositories (API data)
+========================= */
+
+.control-input {
+  width: 240px;
+  max-width: 100%;
+  margin-top: 8px;
+}
+
+.repo-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+
+.repo-card {
+  min-width: 0;
+  background-color: var(--surface);
+  padding: 20px;
+  border-radius: 12px;
+  border-left: 4px solid var(--primary);
+  box-shadow: 0 4px 12px var(--shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  animation: fadeIn 0.4s ease;
+}
+
+.repo-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px var(--shadow-hover);
+}
+
+.repo-card h3 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.repo-card h3 a {
+  color: var(--card-heading);
+}
+
+.repo-desc {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.repo-card .project-meta {
+  margin: 0;
+}
+
+/* Loading placeholders shown while the API request is running */
+.skeleton {
+  height: 150px;
+  border-radius: 12px;
+  background: linear-gradient(
+    90deg,
+    var(--surface) 25%,
+    var(--surface-alt) 50%,
+    var(--surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to   { background-position: -200% 0; }
+}
+
+.notice,
+.error-box {
+  padding: 14px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+}
+
+.notice {
+  margin: 0 0 16px;
+  background-color: var(--notice-bg);
+  color: var(--notice-text);
+}
+
+.error-box {
+  background-color: var(--error-bg);
+  color: var(--error-text);
+}
+
+.error-box p {
+  margin: 0 0 10px;
+}
+
+.error-box a {
+  color: inherit;
 }
 
 
