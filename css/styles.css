@@ -1,3 +1,96 @@
+/* =========================================================
+   Portfolio styles — Assignment 3
+   Theming uses CSS custom properties: the dark theme only
+   overrides the variables below instead of repeating every rule.
+========================================================= */
+
+/* =========================
+   Design tokens
+========================= */
+
+:root {
+  /* Surfaces and text */
+  --bg: #fff7fa;
+  --text: #222;
+  --surface: #fff;
+  --surface-alt: #f6e4ea;
+  --heading: #9b2c4f;
+  --card-heading: #8f2345;
+  --link: #800020;
+  --muted: #5f4a52;
+
+  /* Brand */
+  --primary: #9b2c4f;
+  --primary-dark: #800020;
+  --on-primary: #fff;
+  --accent-soft: #f8d7e2;
+  --footer-bg: #5a0017;
+
+  /* Shadows */
+  --shadow: rgba(128, 0, 32, 0.12);
+  --shadow-hover: rgba(128, 0, 32, 0.2);
+
+  /* Form fields */
+  --field-bg: #fff;
+  --field-border: #c47a95;
+  --placeholder: #757575;
+
+  /* Filter chips */
+  --chip-bg: #f8d7e2;
+  --chip-text: #800020;
+  --chip-border: #9b2c4f;
+  --chip-hover-bg: #9b2c4f;
+  --chip-hover-text: #fff;
+  --chip-active-bg: #800020;
+  --chip-active-text: #fff;
+  --chip-active-border: #800020;
+
+  /* Status colours */
+  --success-bg: #e6f5eb;
+  --success-text: #176337;
+  --error-bg: #fde8ed;
+  --error-text: #a11236;
+  --notice-bg: #fff3d6;
+  --notice-text: #6b4a00;
+}
+
+.dark-mode {
+  --bg: #1f0d13;
+  --text: #fff;
+  --surface: #34151f;
+  --surface-alt: #4a1b29;
+  --heading: #e7a3ba;
+  --card-heading: #e7a3ba;
+  --link: #f2b8cc;
+  --muted: #d8c2ca;
+
+  --accent-soft: #502431;
+  --footer-bg: #3d0010;
+
+  --shadow: rgba(0, 0, 0, 0.35);
+  --shadow-hover: rgba(0, 0, 0, 0.5);
+
+  --field-bg: #421925;
+  --field-border: #b85d7c;
+  --placeholder: #d8c2ca;
+
+  --chip-bg: #502431;
+  --chip-text: #fff;
+  --chip-border: #e7a3ba;
+  --chip-hover-bg: #e7a3ba;
+  --chip-hover-text: #30101b;
+  --chip-active-bg: #e7a3ba;
+  --chip-active-text: #30101b;
+  --chip-active-border: #e7a3ba;
+
+  --success-bg: #214932;
+  --success-text: #c4f2d2;
+  --error-bg: #602839;
+  --error-text: #ffe0e8;
+  --notice-bg: #4a3a12;
+  --notice-text: #ffe9b0;
+}
+
 
 /* =========================
    General
@@ -14,8 +107,8 @@ html {
 body {
   margin: 0;
   font-family: Arial, sans-serif;
-  background-color: #fff7fa;
-  color: #222;
+  background-color: var(--bg);
+  color: var(--text);
   line-height: 1.6;
   transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -23,6 +116,19 @@ body {
 /* Always hide elements with the hidden attribute */
 [hidden] {
   display: none !important;
+}
+
+/* Visible to screen readers only */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 
@@ -93,14 +199,17 @@ section {
 }
 
 h2 {
-  color: #9b2c4f;
+  color: var(--heading);
   font-size: 28px;
+}
+
+main a {
+  color: var(--link);
 }
 
 
 /* =========================
-   Project Filter Buttons
-   Assignment 2
+   Filter Chips
 ========================= */
 
 .filter-buttons {
@@ -111,9 +220,9 @@ h2 {
 }
 
 .filter-btn {
-  background-color: #f8d7e2;
-  color: #800020;
-  border: 2px solid #9b2c4f;
+  background-color: var(--chip-bg);
+  color: var(--chip-text);
+  border: 2px solid var(--chip-border);
   border-radius: 25px;
   padding: 10px 18px;
   font-weight: bold;
@@ -121,24 +230,28 @@ h2 {
 }
 
 .filter-btn:hover {
-  background-color: #9b2c4f;
-  color: white;
+  background-color: var(--chip-hover-bg);
+  color: var(--chip-hover-text);
   transform: translateY(-2px);
 }
 
 .filter-btn.active {
-  background-color: #800020;
-  color: white;
-  border-color: #800020;
+  background-color: var(--chip-active-bg);
+  color: var(--chip-active-text);
+  border-color: var(--chip-active-border);
 }
 
 #noProjectsMessage {
   padding: 15px;
-  background-color: #f8d7e2;
-  color: #800020;
+  background-color: var(--accent-soft);
+  color: var(--primary-dark);
   border-radius: 8px;
   text-align: center;
   font-weight: bold;
+}
+
+.dark-mode #noProjectsMessage {
+  color: var(--text);
 }
 
 
@@ -155,21 +268,21 @@ h2 {
 .project-card {
   flex: 1 1 350px;
   min-width: 0;
-  background-color: white;
+  background-color: var(--surface);
   padding: 20px;
   border-radius: 14px;
-  box-shadow: 0 4px 14px rgba(128, 0, 32, 0.12);
+  box-shadow: 0 4px 14px var(--shadow);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
   animation: fadeIn 0.4s ease;
 }
 
 .project-card:hover {
   transform: translateY(-6px);
-  box-shadow: 0 8px 22px rgba(128, 0, 32, 0.2);
+  box-shadow: 0 8px 22px var(--shadow-hover);
 }
 
 .project-card h3 {
-  color: #8f2345;
+  color: var(--card-heading);
 }
 
 
@@ -180,7 +293,7 @@ h2 {
 .project-image-box {
   width: 100%;
   height: 280px;
-  background-color: #f6e4ea;
+  background-color: var(--surface-alt);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -215,52 +328,54 @@ h2 {
 .achievement-card {
   flex: 1 1 250px;
   min-width: 0;
-  background-color: white;
+  background-color: var(--surface);
   padding: 20px;
   border-radius: 12px;
-  border-top: 4px solid #9b2c4f;
-  box-shadow: 0 4px 12px rgba(128, 0, 32, 0.12);
+  border-top: 4px solid var(--primary);
+  box-shadow: 0 4px 12px var(--shadow);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .achievement-card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 20px rgba(128, 0, 32, 0.2);
+  box-shadow: 0 8px 20px var(--shadow-hover);
 }
 
 .achievement-card h3 {
-  color: #8f2345;
+  color: var(--card-heading);
   margin-top: 0;
 }
 
 
 /* =========================
-   Contact Form
+   Form fields (shared)
 ========================= */
-
-form {
-  max-width: 550px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
 
 label {
   font-weight: bold;
 }
 
 input,
-textarea {
+textarea,
+select {
   padding: 12px;
-  border: 1px solid #d9a0b3;
+  border: 1px solid var(--field-border);
   border-radius: 7px;
+  background-color: var(--field-bg);
+  color: var(--text);
   font-family: Arial, sans-serif;
   font-size: 15px;
 }
 
+input::placeholder,
+textarea::placeholder {
+  color: var(--placeholder);
+}
+
 input:focus,
-textarea:focus {
-  outline: 2px solid #9b2c4f;
+textarea:focus,
+select:focus {
+  outline: 2px solid var(--primary);
 }
 
 textarea {
@@ -270,12 +385,24 @@ textarea {
 
 
 /* =========================
+   Contact Form
+========================= */
+
+#contactForm {
+  max-width: 550px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+
+/* =========================
    Buttons
 ========================= */
 
 button {
-  background-color: #9b2c4f;
-  color: white;
+  background-color: var(--primary);
+  color: var(--on-primary);
   border: none;
   border-radius: 7px;
   padding: 12px 20px;
@@ -285,11 +412,12 @@ button {
 }
 
 button:hover {
-  background-color: #800020;
+  background-color: var(--primary-dark);
 }
 
 button:focus-visible,
-nav a:focus-visible {
+nav a:focus-visible,
+main a:focus-visible {
   outline: 3px solid #d77b9a;
   outline-offset: 3px;
 }
@@ -324,15 +452,15 @@ nav a:focus-visible {
 
 #formMessage.success {
   padding: 12px;
-  background-color: #e6f5eb;
-  color: #176337;
+  background-color: var(--success-bg);
+  color: var(--success-text);
   animation: fadeIn 0.4s ease;
 }
 
 #formMessage.error {
   padding: 12px;
-  background-color: #fde8ed;
-  color: #a11236;
+  background-color: var(--error-bg);
+  color: var(--error-text);
   animation: fadeIn 0.4s ease;
 }
 
@@ -359,81 +487,10 @@ nav a:focus-visible {
 ========================= */
 
 footer {
-  background-color: #5a0017;
+  background-color: var(--footer-bg);
   color: white;
   text-align: center;
   padding: 18px;
-}
-
-
-/* =========================
-   Dark Mode
-========================= */
-
-.dark-mode {
-  background-color: #1f0d13;
-  color: white;
-}
-
-.dark-mode h2 {
-  color: #e7a3ba;
-}
-
-.dark-mode .project-card,
-.dark-mode .achievement-card {
-  background-color: #34151f;
-}
-
-.dark-mode .project-card h3,
-.dark-mode .achievement-card h3 {
-  color: #e7a3ba;
-}
-
-.dark-mode .project-image-box {
-  background-color: #4a1b29;
-}
-
-.dark-mode input,
-.dark-mode textarea {
-  background-color: #421925;
-  color: white;
-  border-color: #b85d7c;
-}
-
-.dark-mode input::placeholder,
-.dark-mode textarea::placeholder {
-  color: #d8c2ca;
-}
-
-.dark-mode .filter-btn {
-  background-color: #502431;
-  color: white;
-  border-color: #e7a3ba;
-}
-
-.dark-mode .filter-btn:hover,
-.dark-mode .filter-btn.active {
-  background-color: #e7a3ba;
-  color: #30101b;
-}
-
-.dark-mode #noProjectsMessage {
-  background-color: #502431;
-  color: white;
-}
-
-.dark-mode #formMessage.success {
-  background-color: #214932;
-  color: #c4f2d2;
-}
-
-.dark-mode #formMessage.error {
-  background-color: #602839;
-  color: #ffe0e8;
-}
-
-.dark-mode footer {
-  background-color: #3d0010;
 }
 
 
@@ -478,7 +535,7 @@ footer {
     padding: 25px 15px;
   }
 
-  form {
+  #contactForm {
     max-width: 100%;
   }
 
