@@ -195,7 +195,7 @@ See `docs/technical-documentation.md` for the full test list and the manual chec
 
 ## AI Usage
 
-ChatGPT assisted with Assignment 3: planning the features against the rubric,
+ChatGPT and Claude assisted with Assignment 3: planning the features against the rubric,
 writing and testing the code, and drafting the documentation.
 Assignment 2 used ChatGPT. See `docs/ai-usage-report.md` for the full report.
 
