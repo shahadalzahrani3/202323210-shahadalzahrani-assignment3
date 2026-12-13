@@ -193,11 +193,39 @@ See `docs/technical-documentation.md` for the full test list and the manual chec
 | Static project cards | No external data | Live GitHub API data with error handling |
 | Original images | Original images | WebP images (97% smaller), Lighthouse 100/100/100/100 |
 
-## AI Usage
 
-ChatGPT and Claude assisted with Assignment 3: planning the features against the rubric,
-writing and testing the code, and drafting the documentation.
-Assignment 2 used ChatGPT. See `docs/ai-usage-report.md` for the full report.
+## 9. Usage Log
+
+
+| ID | Tool (model) | Date | Purpose | Files affected | What you changed and how you verified it |
+|---|---|---|---|---|---|
+| C01 | Claude | 2026-11-21 | Extend Assignment 2 into Assignment 3: GitHub API integration, filtering/sorting, state management, contact form, performance, tests, documentation | `index.html`, `css/styles.css`, `js/script.js`, `assets/images/`, `tests/`, `README.md`, `docs/` | Reviewed each change before committing. Kept my Assignment 2 design. Verified by running `npm test` in `tests/`, checking Lighthouse, and testing the site manually in the browser (search, filters, dark mode, contact form, API failure with Retry). |
+| A01 | Claude | 2026-11-21 | Generated automated browser tests | `tests/*.test.js`, `tests/lib.js`, `tests/run-all.js` | Ran `npm install` and `npm test` in `tests/` and checked that all tests passed. Read the tests to make sure they check the real features. |
+| A02 | Claude | 2026-11-21 | Converted project images to WebP | `assets/images/` | Checked the images still display correctly and compared file sizes before and after. |
+| C02 | ChatGPT | 2026-11-21 | Understand Assignment 3 requirements; learn `fetch()`, `async/await`, `response.ok`, and displaying GitHub repositories | `js/script.js` | Added the missing `await` on `response.json()`. Verified the repositories loaded correctly in the browser and checked the console for errors. |
+| C03 | ChatGPT | 2026-11-21 | Searching, filtering, sorting by date, project count, case-insensitive search, empty results | `js/script.js` | Fixed date sorting by converting date strings before comparing. Verified by trying different search/filter combinations and checking the order and count. |
+| C04 | ChatGPT | 2026-11-21 | Fallback projects, API errors, Retry button, `AbortController` | `js/script.js` | Tested by disconnecting the network to confirm the error message, Retry button and fallback projects appear. |
+| C05 | ChatGPT | 2026-11-21 | Saving dark mode with `localStorage`, timer and counter | `js/script.js` | Refreshed the page to confirm the theme and saved values were kept. |
+| C06 | ChatGPT | 2026-11-21 | Debug contact form validation and duplicate event listeners | `js/script.js` | Changed `&&` to `||` and added `.trim()`. Verified that empty and space-only fields are rejected. |
+| C07 | ChatGPT | 2026-11-21 | Lighthouse, debouncing, reusable functions, removing unused code | `index.html`, `css/styles.css`, `js/script.js` | Ran Lighthouse in Chrome DevTools and checked the scores. Confirmed project cards are no longer duplicated. |
+
+## 10. Conclusion
+
+I used Claude and ChatGPT as development and learning assistants during Assignment 3.
+
+Claude mainly helped implement, organize, optimize, test, and document the portfolio. ChatGPT helped me understand the requirements, learn JavaScript concepts, identify errors, and improve the code.
+
+AI helped me improve my understanding of API integration, complex logic, state management, performance, and debugging.
+
+I am responsible for reviewing, testing, and understanding the final submitted project.
+
+## 11. Declaration
+
+I declare that this report and the attached evidence document all of my AI use in this assignment, with complete and unedited conversations, and that I understand and can explain all the code I submitted. I understand that undeclared AI use or a false declaration will be treated as plagiarism according to KFUPM regulations.
+
+**Name:** Shahad Alzahrani  
+**Student ID:** 202323210  
+**Date:** 2026-11-21
 
 ## Known Limitations
 
